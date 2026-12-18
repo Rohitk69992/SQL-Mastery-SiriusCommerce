@@ -1,1 +1,15 @@
-Initial scan found no files or history. Windows Authentication only. Final scan pending.
+# Security audit
+
+## Verified on the final instance
+
+- The workspace was empty at initial inspection. An empty Git checkpoint preceded all changes. There is no prior project history to migrate. No remote is configured and nothing was pushed.
+- SQLEXPRESS02 uses Windows-only authentication. Tests confirmed encrypted shared memory on ODBC 18, no public listener was configured by this project, and TCP was disabled in the instance registry. The certificate trust option is restricted by the scripts to a local lpc connection. No system software, firewall or SQL service configuration was changed.
+- The reference database is READ_ONLY. An attempted insert returned SQL Server 3906. On a writable copy the Analyst role could read and could not insert (229). Practitioner inherits read permissions and adds DML. Experimenter adds object creation and rights in the separately owned sandbox schema. The three test users are WITHOUT LOGIN. No new server login or password was created. Guest CONNECT is disabled on the baseline. TRUSTWORTHY and cross-database chaining are off on all three databases.
+- The existing Windows login has sysadmin rights. Database roles do not limit a sysadmin. They were tested with database user impersonation. READ_ONLY, separate copies, verified backups and guarded restore are the protection for ordinary practice. An administrator can override them.
+- Runtime ACL inheritance was disabled and access granted to the current Windows account and SYSTEM. Database and backup files remain in SQL Server's managed paths. Engine backups were verified with checksums. Backup ACLs were not independently audited. Treat local unencrypted backups as private. No production or external customer data was imported.
+- audit.py verified Git ignore behavior for 14 protected-path probes, Docker exclusions, tracked paths, staging blobs, project files and reachable Git history. Pattern scans for credentials, provider tokens, private keys and embedded authentication found no matches. Pattern matching cannot rule out all possible secret formats. The virtual environment, runtime logs, database files, keys and datasets are excluded. Only summary statistics and synthetic validation evidence are tracked.
+- All database writes targeted project databases. No PostgreSQL or SiriusOS access, unrelated repository changes, stopping services or deletion of personal databases. SQL Server performs normal system catalog, tempdb and backup-history writes as part of these operations.
+
+## Instance collision
+
+The first deployment on SQLEXPRESS03 passed through recovery testing. Before handoff a different database with the same name appeared with a newer creation time, 67 user tables, no project marker and writable state. The responsible process was not identified. The replacement and its accompanying database were left untouched. Original practice and lab copies and the verified backup were left on 03. Only use SQLEXPRESS02. The SSMS launcher checks the project marker and read-only state before opening. Avoid concurrent installers with the same database names.

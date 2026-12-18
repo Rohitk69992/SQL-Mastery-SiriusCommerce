@@ -2,7 +2,7 @@
   "name": "SiriusCommerceCheck",
   "profile": "small",
   "seed": 731,
-  "seconds": 2.03,
+  "seconds": 2.13,
   "rows": {
     "finance.Currencies": 6,
     "finance.ExchangeRates": 576,

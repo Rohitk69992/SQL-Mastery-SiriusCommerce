@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+scripts/connection.sql text eol=crlf

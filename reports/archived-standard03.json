@@ -1,0 +1,100 @@
+{
+  "name": "SiriusCommerce",
+  "profile": "standard",
+  "seed": 731,
+  "seconds": 53.12,
+  "rows": {
+    "finance.Currencies": 6,
+    "finance.ExchangeRates": 576,
+    "core.Markets": 6,
+    "core.Segments": 4,
+    "core.Customers": 100000,
+    "core.SegmentHistory": 125000,
+    "core.Addresses": 120000,
+    "core.Preferences": 20000,
+    "core.LoyaltyAccounts": 11112,
+    "hr.Departments": 8,
+    "hr.Employees": 5000,
+    "hr.SalaryHistory": 10000,
+    "hr.Attendance": 25000,
+    "catalog.Categories": 64,
+    "catalog.Brands": 55,
+    "catalog.Products": 20000,
+    "catalog.Variants": 24000,
+    "catalog.Attributes": 2,
+    "catalog.AttributeValues": 28800,
+    "catalog.PriceHistory": 40000,
+    "inventory.Suppliers": 1000,
+    "inventory.SupplierProducts": 25000,
+    "inventory.Warehouses": 13,
+    "inventory.Inventory": 24000,
+    "inventory.PurchaseOrders": 24000,
+    "inventory.PurchaseOrderItems": 24000,
+    "marketing.Campaigns": 30,
+    "marketing.Coupons": 30,
+    "sales.Orders": 300000,
+    "sales.OrderItems": 958406,
+    "sales.StatusHistory": 30000,
+    "sales.Cancellations": 36000,
+    "sales.Carts": 9677,
+    "sales.CartItems": 30804,
+    "finance.PaymentMethods": 4,
+    "finance.Payments": 324000,
+    "finance.PaymentTransactions": 348000,
+    "finance.Invoices": 249000,
+    "logistics.Providers": 3,
+    "logistics.Shipments": 249000,
+    "logistics.ShipmentItems": 6000,
+    "logistics.TrackingEvents": 16000,
+    "sales.Returns": 12530,
+    "sales.ReturnItems": 12530,
+    "finance.Refunds": 12530,
+    "inventory.Movements": 428490,
+    "core.LoyaltyTransactions": 26490,
+    "catalog.Reviews": 100000,
+    "marketing.Redemptions": 33081,
+    "marketing.Interactions": 500000,
+    "sales.Plans": 3,
+    "sales.Subscriptions": 14285,
+    "sales.SubscriptionHistory": 17142,
+    "support.Tickets": 10344,
+    "support.Messages": 18102,
+    "support.FraudAlerts": 9000,
+    "analytics.CustomerEvents": 45000,
+    "analytics.AuditLogs": 12000,
+    "analytics.AppEvents": 500000,
+    "staging.Batches": 1,
+    "staging.RawRecords": 6,
+    "sandbox.Notes": 1
+  },
+  "total": 4936135,
+  "years": {
+    "2020": [
+      27208,
+      78378271.57
+    ],
+    "2021": [
+      40988,
+      118410353.14
+    ],
+    "2022": [
+      32659,
+      87984481.34
+    ],
+    "2023": [
+      49190,
+      153401117.92
+    ],
+    "2024": [
+      57305,
+      168583976.36
+    ],
+    "2025": [
+      92650,
+      278999742.14
+    ]
+  },
+  "nov_dec_share": 0.427536666666,
+  "rules": 20,
+  "edges": 56
+}

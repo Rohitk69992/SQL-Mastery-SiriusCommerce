@@ -13,12 +13,13 @@ CHECK=BASE+'Check'
 PRACTICE=BASE+'Practice'
 LAB=BASE+'Lab'
 TARGETS=(BASE,SMALL,CHECK,PRACTICE,LAB)
-INSTANCE=os.getenv('SIRIUS_INSTANCE','SQLEXPRESS03')
+INSTANCE=os.getenv('SIRIUS_INSTANCE','SQLEXPRESS02')
 TIMEOUT=int(os.getenv('SIRIUS_TIMEOUT','600'))
 SEED=int(os.getenv('SIRIUS_SEED','731'))
 BATCH=int(os.getenv('SIRIUS_BATCH','2000'))
 if not re.fullmatch('[A-Za-z0-9_]{1,16}',INSTANCE) or not (1<=BATCH<=10000 and 30<=TIMEOUT<=7200 and 0<=SEED<=999999):
     raise ValueError('Invalid configuration')
+RUNTIME.mkdir(exist_ok=True)
 pyodbc.pooling=False
 
 def log(msg):
@@ -90,12 +91,6 @@ def migrate(name):
     d.execute('COMMIT')
     check_schema(d)
     d.close()
-    try:
-        migrate_refusal=master()
-        require(exists(migrate_refusal,name),'Missing migration')
-        migrate_refusal.close()
-    except Exception:
-        raise
     note(f'Created {name} using database/001.sql. Schema and negative constraint checks passed.')
 
 def check_schema(d):
@@ -127,4 +122,3 @@ if __name__=='__main__':
         note('Gate B passed. python engine.py refused migration rerun on existing small database.')
     else:
         raise ValueError('Expected rerun refusal')
-

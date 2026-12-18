@@ -36,6 +36,7 @@ def finish():
     m=master()
     owned(m,BASE)
     validate(BASE,profile,seed,seconds)
+    owned(m,BASE)
     m.execute(f'ALTER DATABASE [{BASE}] SET READ_ONLY WITH NO_WAIT')
     require(scalar(m,'SELECT is_read_only FROM sys.databases WHERE name=?',BASE)==1,'seal failed')
     note(f'Gate D passed for {profile}. Baseline sealed READ_ONLY. Next backup, restore, isolation and final audit.')

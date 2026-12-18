@@ -1,0 +1,28 @@
+{
+  "constraints": {
+    "CHECK_CONSTRAINT": 37,
+    "DEFAULT_CONSTRAINT": 2,
+    "FOREIGN_KEY_CONSTRAINT": 77,
+    "PRIMARY_KEY_CONSTRAINT": 62,
+    "UNIQUE_CONSTRAINT": 47
+  },
+  "indexes": {
+    "CLUSTERED": 62,
+    "NONCLUSTERED": 97,
+    "NONCLUSTERED COLUMNSTORE": 1
+  },
+  "unique_fk": 10,
+  "optional": 8,
+  "self_links": 2,
+  "columns": 273,
+  "storage": {
+    "ROWS": [
+      520.0,
+      468.375
+    ],
+    "LOG": [
+      648.0,
+      44.421875
+    ]
+  }
+}
