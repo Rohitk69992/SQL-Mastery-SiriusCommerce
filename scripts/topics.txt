@@ -1,0 +1,964 @@
+## Foundations and retrieval
+@Orientation|orders
+engine Relational database engine|Distinguish a persistent database from its client and instance|Confusing SSMS with storage|12
+context Database context|Verify database identity and access mode before work|Trusting a reused tab|engine 12
+schema Schemas and identifiers|Resolve qualified names and delimited identifiers|Assuming every object belongs to dbo|context 20
+grain Rows and table grain|State what one record represents|Treating an item as an order|schema 20
+column Columns and domains|Relate attributes to allowed types and nullability|Assuming display format defines type|grain 20
+key Row identity|Identify a stable key and repeated descriptive values|Using a customer name as identity|grain :people 24
+relation Referential relationships|Trace parent and child cardinality in metadata|Assuming every parent has a child|key :buyer 24
+notation T-SQL comments and statement terminators|Recognize statement boundaries and comments|Letting a line comment hide later text|context 12
+names Multipart object names|Separate server, database, schema and object scope|Assuming an omitted schema is always dbo|schema 16
+@Result shape|orders column
+select SELECT|Distinguish scalar output and tabular results|Assuming a result writes data|16 context
+literal Literal values|Distinguish text, Unicode and numeric constants|Dropping Unicode semantics|select :people 20
+source FROM|Identify the source and scope of a table reference|Resolving names in the wrong database|select schema 16
+project Column selection|Control returned fields and their sequence|Depending on wildcard column order|source 24
+alias Column aliases|Name output expressions without renaming stored columns|Using a display name as a stored name|project 20
+ta Table aliases|Resolve qualified columns within a source scope|Mixing original and aliased names|project 16
+distinct DISTINCT|Define uniqueness across the projected tuple|Expecting one row per first field|project
+order ORDER BY|Specify sort direction and preserve result order|Assuming insertion order persists|project
+ties Deterministic tie breaking|Complete a sort key with stable identity|Using nonunique salary alone|key order :pay
+top TOP|Bound ordered row counts and percentages|Relying on arbitrary first rows|order
+withties TOP WITH TIES|Include all boundary peers|Adding a unique field to the peer key|top ties :pay 24
+page OFFSET and FETCH|Define stable ordered page slices|Overlapping adjacent pages|ties
+@Scalar expressions|line literal project
+expr Scalar expressions|Predict output type and per-row evaluation|Confusing labels with expression inputs|24
+arith Arithmetic precedence|Control multiplication and addition grouping|Evaluating left to right unconditionally|expr 24
+add Addition|Distinguish numeric addition from string concatenation|Allowing implicit casts to change addition|arith 20
+subtract Subtraction|Track signed monetary differences|Reversing credit direction|arith :refund 20
+multiply Multiplication|Extend unit prices to quantities|Applying line discounts per unit|arith
+divide Division|Preserve fractional results and detect zero divisors|Casting after integer division|arith :stock arith
+mod Modulo|Interpret remainders for cyclic assignment|Assuming signed remainders are always positive|divide :stock 20
+unary Unary signs|Distinguish negation from subtraction|Negating a credit twice|expr :refund 12
+## Predicates and logic
+@Row selection|orders expr source
+where WHERE|Restrict rows using predicates|Filtering on a projected alias| project
+eq Equality|Match exact domain values|Comparing a code to a label|where literal
+ne Inequality|Exclude a specific known value|Assuming missing values survive exclusion|eq :orders
+gt Greater than|Model exclusive lower thresholds|Including the cutoff|eq 16
+ge Greater than or equal|Model inclusive lower thresholds|Losing boundary records|gt 16
+lt Less than|Model exclusive upper limits|Including the upper endpoint|eq 16
+le Less than or equal|Model inclusive upper limits|Excluding exact matches|lt 16
+and AND|Require simultaneous conditions|Combining mutually exclusive states|eq
+or OR|Accept alternative conditions|Counting matches twice when both hold|eq
+not NOT|Negate a complete predicate|Negating only the first clause|eq
+logic Logical precedence|Separate conjunction and disjunction scopes|Omitting grouping around alternatives|and or not
+demorgan De Morgan transformations|Preserve logical equivalence under negation|Failing to invert the connector|logic 24
+between BETWEEN|Test inclusive intervals|Assuming endpoints are reordered|ge le and
+outside NOT BETWEEN|Express the complement of a closed interval|Joining disjoint alternatives with AND|between not 20
+in IN|Model finite membership|Interpreting duplicates as multiplicity|or
+@Missing information|credit where
+null NULL semantics|Separate unknown from zero and empty strings|Assigning a business value to unknown|column 20
+isnullpred IS NULL|Identify missing values explicitly|Using equality to NULL|null 20 eq
+notnull IS NOT NULL|Separate present values from missing values|Discarding known zero values|null not 20
+unknown Three-valued logic|Predict TRUE FALSE UNKNOWN across compounds|Treating UNKNOWN as FALSE under negation|logic null
+nullmath NULL propagation|Trace unknown scalar operands|Expecting arithmetic to skip NULL|expr null
+notin NOT IN|Account for nullable list members and probes|Ignoring NULL contamination|unknown in
+nullsafe IS DISTINCT FROM|Compare nullable values with two outcomes|Treating two missing values as different|unknown ~16
+nulleq IS NOT DISTINCT FROM|Match equal or jointly missing values|Allowing missing to match zero|nullsafe 20 ~16
+@Pattern matching|people where literal
+like LIKE|Match variable-length patterns|Confusing literal text and wildcards
+notlike NOT LIKE|Exclude matching patterns with defined missing-value policy|Including unknown text by accident|like unknown
+wild Single-character wildcards|Control fixed-position matching|Confusing a single wildcard with a variable span|like 20
+bracket Bracket classes and ranges|Constrain individual positions using sets and complements|Assuming every collation orders ranges identically|like 24
+escape ESCAPE|Match literal pattern metacharacters|Using a wildcard as unescaped input|like 20
+collate COLLATE|Select comparison semantics for case and accents|Assuming byte equality for linguistic comparisons|eq
+padding Trailing-space comparison|Distinguish padding behavior from stored length|Treating equality and pattern matching alike|like collate 20
+dateslice Half-open date filtering|Preserve all instants within consecutive periods|Ending at an assumed last millisecond|ge lt and :instant
+conditional Conditional filters|Combine optional search criteria under explicit NULL policy|Turning absent parameters into exclusions|unknown logic
+processing Logical query processing|Relate filter, projection, distinctness and ordering scopes|Treating textual clause order as evaluation order|distinct order where alias
+## Types and decisions
+@Type systems|line expr
+integer Integer types|Choose a width against signed range and growth|Overflowing before assignment|20
+decimal DECIMAL and NUMERIC|Budget precision and scale for exact operations|Underestimating multiplication growth|multiply
+float FLOAT and REAL|Reason about approximation and tolerances|Testing rounded measurements for equality|decimal :ratio
+money MONEY and SMALLMONEY|Identify fixed currency scale limits|Rounding intermediate calculations too early|decimal 20
+bit BIT|Distinguish true false and absent states|Assuming all numeric inputs retain magnitude|unknown :pref 16
+chars CHAR and VARCHAR|Choose fixed or variable byte storage|Confusing byte limits with character limits|:people
+nchars NCHAR and NVARCHAR|Model Unicode length and supplementary characters|Assuming one code unit per character|chars :people
+utf8 UTF-8 collations|Compare Unicode byte budgets|Assuming every character fits one byte|chars nchars collate :people ~15 24
+binary BINARY and VARBINARY|Preserve bytes through representation changes|Silently truncating a binary value|:bytes
+uuid UNIQUEIDENTIFIER|Track globally distinct surrogate values|Assuming GUID order is creation order|key :guid 20 !type
+variant SQL_VARIANT|Inspect mixed base types and comparison rules|Losing base type metadata|:variant 20 !type
+precedence Data type precedence|Predict implicit operand conversion|Converting an entire text column to numbers|integer chars decimal :raw
+@Explicit conversion|raw precedence
+CAST|Convert values into declared domains|Omitting target length
+CONVERT|Apply explicit conversion styles|Assuming default date parsing is portable|cast
+TRY_CAST|Separate failed conversions from valid values|Assuming forbidden casts return NULL|cast null
+TRY_CONVERT|Quarantine invalid formatted data|Treating source NULL as malformed|convert null
+PARSE|Interpret culture-specific text|Using the wrong culture for decimals|convert 24
+TRY_PARSE|Handle culture-specific failures|Ignoring ambiguity between valid cultures|parse null 20
+ISNUMERIC|Distinguish generic numeric recognition from target validity|Accepting symbols for integer import|try_cast 16
+ISDATE|Identify legacy date recognition limits|Assuming datetime2 semantics|try_convert 16
+@Decision expressions|credit unknown precedence
+simplecase Simple CASE|Map equality cases to typed labels|Trying to match NULL by equality|:orders
+searched Searched CASE|Order overlapping branch predicates|Placing broad branches first|simplecase
+IIF|Choose one of two compatible return domains|Assuming UNKNOWN selects the true branch|searched 24
+CHOOSE|Select from a one-based list|Using a zero-based selector|simplecase 16
+ISNULL|Replace missing data with type awareness|Truncating a wider replacement|:people
+COALESCE|Prioritize multiple optional attributes|Assuming evaluation happens exactly once|isnull :people searched
+NULLIF|Turn a sentinel into a missing value|Suppressing meaningful zeroes|divide :stock
+greatest GREATEST|Compare scalar alternatives with mixed types|Confusing row-wise and set maxima|:parcel ~16
+least LEAST|Bound values by the smallest available scalar|Assuming one missing input nulls the result|:parcel ~16
+## Text processing
+@Character semantics|people nchars
+LEN|Measure logical string length|Including trailing blanks
+DATALENGTH|Measure stored byte counts|Interpreting bytes as characters|len
+ASCII|Read a leading encoded byte|Expecting a Unicode code point|16
+CHAR|Construct a character under a code page|Assuming every byte maps to a printable symbol|ascii 16
+UNICODE|Inspect the first Unicode value|Confusing an encoded byte with a code point|20
+NCHAR|Construct a Unicode character|Ignoring supplementary character collation rules|unicode 16
+LOWER|Normalize case under linguistic rules|Assuming normalization removes accents|collate 20
+UPPER|Produce consistent uppercase labels|Assuming all cultures capitalize identically|collate 20
+@Extraction|people len
+LEFT|Take a variable-length prefix|Passing a negative length
+RIGHT|Retain terminal identifier segments|Losing leading zeroes by numeric conversion
+SUBSTRING|Extract position-based spans|Assuming zero-based positions
+CHARINDEX|Locate a literal delimiter|Treating a missing delimiter as position one
+PATINDEX|Locate the first pattern match|Supplying a NULL expression without guarding|like
+REVERSE|Locate suffix structure by reversing text|Misaligning reversed offsets|20
+@Normalization|people nchars
+LTRIM|Strip leading characters|Expecting internal blanks to disappear|16
+RTRIM|Strip terminal padding|Confusing trailing and leading cleanup|16
+TRIM|Normalize selected boundary characters|Treating the character list as a whole substring|~14
+trimdir Positional TRIM|Select a specific end for cleanup|Using positional options at an old compatibility level|trim ~16 16
+REPLACE|Substitute all matching occurrences|Overlooking output length limits
+TRANSLATE|Apply one-to-one character mapping|Expecting cascading replacements|replace ~14 24
+STUFF|Splice text at a specified position|Removing one character too many|substring
+REPLICATE|Repeat strings for padding|Requesting a negative count|20
+SPACE|Produce fixed-width separators|Expecting unlimited length|12
+@Text assembly|people nchars null
+plus String addition|Trace implicit conversions and null propagation|Treating missing segments as empty|add
+pipes ANSI concatenation operator|Apply double-pipe null semantics|Assuming CONCAT behavior|plus ~17 20
+CONCAT|Assemble typed fragments|Losing the distinction between NULL and empty
+CONCAT_WS|Join optional fields with a separator|Assuming empty strings are skipped|concat ~14
+STR|Render fixed-width numeric text|Missing overflow markers|decimal :credit 16
+FORMAT|Render values for a specific culture|Using formatted strings for numeric ordering|decimal :credit
+FORMATMESSAGE|Substitute typed values into a message|Misaligning placeholder types|20
+QUOTENAME|Delimit identifiers safely|Using identifier escaping for data values|schema 24
+STRING_ESCAPE|Escape JSON text characters|Assuming escaped text is a JSON document|~13 20
+@Similarity and regex|people collate like
+SOUNDEX|Compare phonetic signatures|Treating equal codes as identity|20
+DIFFERENCE|Interpret Soundex similarity scores|Confusing higher scores with greater distance|soundex 16
+EDIT_DISTANCE|Interpret insertion deletion and substitution costs|Expecting transposition correction|!fuzzy ~17 20
+EDIT_DISTANCE_SIMILARITY|Normalize edit scores across lengths|Comparing raw distance to similarity|edit_distance !fuzzy ~17 16
+JARO_WINKLER_DISTANCE|Assess prefix-sensitive distance|Ignoring prefix bias|!fuzzy ~17 16
+JARO_WINKLER_SIMILARITY|Calibrate name matching thresholds|Equating a high score with a verified match|jaro_winkler_distance !fuzzy ~17 16
+REGEXP_LIKE|Validate structured formats using anchored patterns|Assuming a partial match validates the whole value|~17
+REGEXP_COUNT|Count regex occurrences|Assuming overlapping matches|regexp_like ~17 24
+REGEXP_INSTR|Interpret start and end match positions|Ignoring missing occurrences|regexp_like ~17 24
+REGEXP_SUBSTR|Extract capture groups|Confusing occurrence and group numbers|regexp_like ~17
+REGEXP_REPLACE|Rewrite matched groups|Dropping text outside the match|regexp_like ~17
+@Legacy and modern text formats|people nchars
+soundcoll Linguistic and binary comparison|Separate code-point order from linguistic weights|Treating binary and accent-sensitive as equivalent|collate 24
+maxtext Large value types|Manage max-length expression propagation|Truncating before converting to a large type|replicate concat 24
+## Numeric computation
+@Precision and rounding|numbers decimal
+ABS|Measure unsigned deviation|Overflowing the minimum signed integer
+SIGN|Classify direction including zero|Treating NULL as zero|16
+ROUND|Control scale, ties and truncation|Expecting midpoint-to-even rounding
+CEILING|Round toward positive infinity|Rounding negatives away from zero|20
+FLOOR|Round toward negative infinity|Truncating negatives toward zero|20
+POWER|Model exponential growth|Losing fractional powers to integer typing|float
+SQRT|Extract positive square roots|Feeding negative amounts|float 20
+SQUARE|Measure squared deviations|Losing precision on large magnitudes|float 16
+EXP|Invert a natural log transform|Ignoring overflow at large exponents|float 20
+LOG|Transform positive skewed measures|Passing a nonpositive input|float 24
+LOG10|Interpret orders of magnitude|Assuming the natural base|log 16
+RAND|Assess seeded pseudorandom behavior|Expecting independent draws for all rows|float 24
+@Angles and cyclical measures|angle float
+PI|Define a circular period|Assuming decimal exactness|12
+RADIANS|Convert degrees to radians|Returning an integer approximation|pi 16
+DEGREES|Interpret an angle in degrees|Converting twice|radians 16
+SIN|Encode a cyclical position|Passing degrees instead of radians|radians 16
+COS|Construct the complementary cyclical coordinate|Confusing phase with amplitude|radians 16
+TAN|Evaluate a slope by angle|Ignoring near-vertical instability|radians 16
+COT|Measure reciprocal slope|Evaluating undefined points|tan 12
+ASIN|Recover a principal angle from a ratio|Allowing inputs outside the unit domain|sin 16
+ACOS|Calculate angular distance from normalized similarity|Failing to control floating-point drift|cos 16
+ATAN|Recover an angle from a slope|Discarding quadrant information|tan 16
+ATN2|Recover direction using two coordinates|Swapping coordinate order|atan 20
+@Bit manipulation|mask integer
+bitand Bitwise AND|Test individual flags|Confusing logical and bitwise conjunction
+bitor Bitwise OR|Combine independent flags|Adding overlapping masks|bitand 20
+bitxor Bitwise XOR|Toggle selected bits|Assuming a repeated toggle is idempotent|bitand 20
+bitnot Bitwise NOT|Invert a fixed-width pattern|Ignoring sign extension|bitand 16
+BIT_COUNT|Count enabled flags|Ignoring signed storage width|bitand 20 ~16
+GET_BIT|Inspect a single offset|Starting at offset one|bitand 16 ~16
+SET_BIT|Set or clear a flag|Writing past the operand width|get_bit 16 ~16
+LEFT_SHIFT|Scale a bit pattern left|Ignoring discarded high bits|bitand 16 ~16
+RIGHT_SHIFT|Shift a pattern toward lower positions|Assuming arithmetic sign extension|bitand 16 ~16
+## Time and calendars
+@Temporal domains|instant convert dateslice
+date Date-only values|Separate calendar dates from instants|Truncating before timezone conversion
+time Time of day|Compare clock values at chosen precision|Treating midnight crossings as same-day durations
+legacy DATETIME and SMALLDATETIME|Identify legacy rounding and range loss|Expecting arbitrary millisecond precision|date 20
+dt2 DATETIME2|Choose fractional precision without offset|Assuming stored values identify a zone|date time :times
+dto DATETIMEOFFSET|Preserve offsets while comparing instants|Treating offsets as zone rules|dt2 :times
+@Clocks|instant dt2
+GETDATE|Identify server local time precision|Assuming UTC on every host|16
+CURRENT_TIMESTAMP|Recognize the standard legacy timestamp expression|Treating the value as rowversion|getdate 12
+CURRENT_DATE|Isolate current server date|Confusing local and UTC dates|getdate ~17 12
+GETUTCDATE|Interpret legacy UTC readings|Comparing directly to local timestamps|getdate 16
+SYSDATETIME|Capture finer local timestamps|Inferring clock accuracy from declared precision|getdate 16
+SYSUTCDATETIME|Select precise UTC boundaries|Using a moving cutoff in reproducible analysis|sysdatetime 20
+SYSDATETIMEOFFSET|Retain server offset with the instant|Assuming the offset identifies a named zone|dto 16
+CURRENT_TIMEZONE|Identify the server time zone label|Parsing display text as a stable identifier|dto 12 ~16
+CURRENT_TIMEZONE_ID|Distinguish a zone ID from a display label|Reusing server settings for foreign markets|current_timezone 12 ~16
+@Construction|instant dt2
+DATEFROMPARTS|Validate year month and day components|Accepting invalid leap dates|24
+TIMEFROMPARTS|Build clock values with scaled fractions|Confusing fractions with milliseconds|20
+DATETIMEFROMPARTS|Assemble legacy timestamps|Ignoring the legacy date range|legacy 16
+SMALLDATETIMEFROMPARTS|Build minute-resolution values|Expecting second precision|legacy 12
+DATETIME2FROMPARTS|Compose precise timestamps|Using the wrong fractional scale|timefromparts 20
+DATETIMEOFFSETFROMPARTS|Construct an offset-aware timestamp|Assigning an inconsistent offset sign|dto 20
+@Calendar math|instant dt2
+DAY|Extract calendar day numbers|Confusing day of month and elapsed days|16
+MONTH|Extract month numbers|Collapsing different years|16
+YEAR|Resolve the calendar year|Confusing calendar and ISO years|16
+DATEPART|Extract units including week and offset|Ignoring session week settings
+DATENAME|Interpret localized calendar names|Sorting months alphabetically|datepart
+DATEADD|Shift calendar boundaries|Assuming month shifts preserve every day number
+bigdate Bigint DATEADD|Assess large interval ranges|Ignoring result type overflow|dateadd ~17 16
+DATEDIFF|Count crossed boundaries|Interpreting boundary counts as exact durations
+DATEDIFF_BIG|Handle long spans at fine precision|Overflowing before widening|datediff ~13 24
+EOMONTH|Locate month end under offsets|Excluding late events on the final date|dateadd
+DATETRUNC|Align instants to period starts|Confusing week and ISO week|datepart ~16
+DATE_BUCKET|Anchor fixed-width calendar buckets|Ignoring bucket origin|dateadd ~16
+isoweek ISO weeks and week years|Assign cross-year periods consistently|Pairing ISO week with calendar year|datepart year
+@Zone calculations|instant dto
+SWITCHOFFSET|Re-express the same instant|Changing the represented moment|24
+TODATETIMEOFFSET|Attach an offset to a local clock reading|Treating attachment as conversion|24
+zone AT TIME ZONE|Apply named zone rules to temporal inputs|Assuming a constant annual offset|~13
+dst Daylight saving gaps and overlaps|Distinguish skipped and repeated local times|Using ambiguous wall time as identity|zone
+## Grouped analysis
+@Grouped shape|orders processing
+aggregate Aggregate grain|Distinguish row and group expressions|Repeating header measures
+group GROUP BY|Form distinct grouping keys|Selecting undetermined attributes|aggregate
+multi Composite grouping|Separate nested business dimensions|Collapsing the year component|group year
+having HAVING|Apply post-aggregation predicates|Filtering source rows too late|group where
+count COUNT|Distinguish rows and known values|Counting missing values as known|aggregate null :credit
+COUNT_BIG|Budget counters beyond integer range|Casting an overflowed count|count 20 !volume
+countdistinct Distinct aggregation|Measure unique nonmissing inputs|Assuming a distinct sum deduplicates records|count distinct
+SUM|Accumulate measures at a defined grain|Double counting repeated measures|aggregate :line
+AVG|Define denominators and return precision|Averaging group averages without weights|sum count divide aggregate
+MIN|Identify the smallest comparable value|Attributing unrelated columns to the minimum|aggregate
+MAX|Identify a group maximum|Treating independent maxima as one row|aggregate
+conditionalagg Conditional aggregation|Segment measures without changing base grain|Counting false branch zeroes|searched sum group
+nullgroup All-NULL groups|Separate empty input from all-missing input|Equating absent groups with NULL totals|count sum group :events
+@Statistical summaries|orders avg float
+STDEV|Estimate sample dispersion|Expecting a value for a singleton
+STDEVP|Describe population dispersion|Using the sample denominator|stdev 24
+VAR|Interpret sample variance|Reporting squared units as original units|stdev 24
+VARP|Quantify full-population variance|Using the wrong population definition|var 20
+APPROX_COUNT_DISTINCT|Choose acceptable cardinality error|Demanding exact results|countdistinct ~15
+APPROX_PERCENTILE_CONT|Interpret approximate interpolated quantiles|Treating sketches as exact order statistics|~16
+APPROX_PERCENTILE_DISC|Estimate quantiles on the observed domain|Assuming interpolation|approx_percentile_cont ~16 24
+PRODUCT|Model multiplicative accumulation|Ignoring sign or zero factors|~17 :rates 24
+@Additional aggregate capabilities|orders avg !newbuild
+any_value ANY_VALUE|Recognize arbitrary representative selection within a group|Expecting stable row selection|20
+medianfn MEDIAN aggregate|Distinguish a direct median aggregate from analytic interpolation|Assuming newer aggregate syntax exists on this build|20
+quantile QUANTILE|State a quantile argument and order contract|Assuming every percentile syntax is interchangeable|20
+approx_median APPROX_MEDIAN|Assess median approximation error|Demanding an exact midpoint|medianfn 16
+approx_quantile APPROX_QUANTILE|Evaluate approximate group thresholds|Assuming deterministic exact ranks|quantile 16
+@Multi-level summaries|orders multi having
+sets GROUPING SETS|Combine independent subtotal levels|Summing overlapping totals
+ROLLUP|Plan hierarchical subtotal paths|Reversing the hierarchy|sets
+CUBE|Account for all dimension combinations|Ignoring exponential growth|sets
+GROUPING|Separate subtotal nulls from data nulls|Labeling every missing key as total|sets :events
+GROUPING_ID|Decode a subtotal bit mask|Reversing argument significance|grouping bitand
+STRING_AGG|Combine ordered group values|Losing order or ignoring size limits|group concat :people
+CHECKSUM_AGG|Screen groups for changes|Using collisions as proof of equality|group 20
+## Relationships and sets
+@Relational composition|buyer relation ta group
+join Join predicates and grain|Predict fanout using key uniqueness|Assuming equal column names guarantee a match
+inner INNER JOIN|Retain matching combinations|Losing unmatched customers silently|join
+leftjoin LEFT OUTER JOIN|Preserve the left population|Rejecting unmatched rows in a later filter|inner null :buyer
+rightjoin RIGHT OUTER JOIN|Track the preserved right population|Reversing optionality|leftjoin 24
+full FULL OUTER JOIN|Reconcile two populations symmetrically|Filtering away one unmatched side|leftjoin :reconcile
+cross CROSS JOIN|Budget all combinations|Generating accidental Cartesian growth|join :grid
+self Self joins|Resolve two roles of one table|Joining a key to itself|inner :staff
+nonkey Range joins|Associate events with validity bands|Matching touching endpoints twice|inner dateslice :prices
+composite Composite key joins|Match every key component|Dropping the currency dimension|inner :fx
+bridge Many-to-many joins|Traverse a bridge without misweighting|Summing replicated parent measures|inner :supply
+chain Multi-table joins|Compose joins at compatible grains|Multiplying independent child sets|inner :bill
+onwhere ON versus WHERE|Separate matching criteria from survival conditions|Collapsing an outer join|leftjoin where :addresses
+preagg Pre-aggregation before joining|Align measures before combination|Using DISTINCT to mask fanout|chain sum :bill
+@Subqueries|buyer inner
+scalar Scalar subqueries|Enforce a single-value result|Ignoring empty or multiple matches|max
+derived Derived tables|Expose named intermediate columns|Depending on internal ordering|alias
+list Membership subqueries|Compare one domain to a relation|Returning multiple membership columns|in
+corr Correlated subqueries|Track references to an outer row|Binding an unqualified name to the outer source|scalar ta source
+exists EXISTS|Test for a qualifying related row|Counting matches when only existence matters|corr
+anti NOT EXISTS|Identify missing relationships|Substituting a nullable negative list|exists notin :buyer
+any ANY and SOME|Model existential comparisons|Assuming all values must satisfy the test|list unknown
+all ALL quantified comparisons|Reason about universal and empty sets|Equating an empty set with NULL|any
+division Relational division|Require coverage of a whole reference set|Counting duplicate matches toward coverage|anti countdistinct :supply
+crossapply CROSS APPLY|Expand dependent row sources|Assuming parents with no result survive|corr derived
+outerapply OUTER APPLY|Retain empty dependent results|Ignoring deterministic tie resolution|crossapply leftjoin ties
+@Row generators|raw crossapply
+values Table value constructor|Define compatible in-memory rows|Inferring incompatible column types|precedence
+STRING_SPLIT|Expand tokens including empty segments|Relying on implicit output order|~13 !tokens
+ordinal Split ordinal positions|Recover token order explicitly|Confusing ordinal output with sorted output|string_split ~16 !tokens 20
+GENERATE_SERIES|Construct bounded numeric sequences|Using a step with the wrong direction|~16 :stock
+REGEXP_MATCHES|Expand capture records|Ignoring rows without a match|regexp_like ~17 :people
+REGEXP_SPLIT_TO_TABLE|Split structured text on complex separators|Losing meaningful empty fields|regexp_like ~17 !tokens
+@Set operators|setsmap derived distinct
+unionall UNION ALL|Stack compatible result shapes|Aligning columns by name
+union UNION|Deduplicate across projected rows|Confusing identical rows with identical entities|unionall
+intersect INTERSECT|Find distinct shared tuples|Expecting duplicate multiplicities|union
+except EXCEPT|Compute a directional difference|Reversing source and exclusion sets|union
+setorder Set operator precedence|Control mixed set expressions|Overlooking higher intersection precedence|intersect except 24
+## Windows and advanced shapes
+@Common table expressions|orders derived
+cte Nonrecursive CTE|Name a statement-scoped relation|Assuming materialization
+ctechain Chained CTEs|Compose staged transformations|Referencing a later definition|cte
+recursive Recursive CTE|Define anchor, recursive step and termination|Mismatching recursive column types|cte unionall self :staff derived
+depth MAXRECURSION|Distinguish a depth guard from cycle handling|Removing limits on an unchecked graph|recursive :staff 20
+path Hierarchical path construction|Track roots depth and lineage|Using ambiguous path separators|recursive concat :staff
+cycle Cycle detection|Detect repeated ancestors per path|Treating shared descendants as cycles|path depth :staff !cycle
+@Window definition|orders group order
+over OVER|Preserve detail while annotating rows|Expecting one row per partition
+partition PARTITION BY|Define independent analytic populations|Partitioning on a unique identifier|over aggregate
+worder Window ordering|Order calculations independently of display|Assuming window order sorts output|over ties
+rows ROWS frames|Bound by physical row offsets|Ignoring ties in ordering|worder
+range RANGE frames|Include ordering peers consistently|Assuming arbitrary value-offset support|rows :pay
+bounds Window frame endpoints|Distinguish bounded and unbounded endpoints|Reversing preceding and following|rows
+named Named WINDOW clause|Reuse compatible specifications|Overriding an inherited order|partition worder ~16 24
+@Ranking and navigation|pay partition worder
+ROW_NUMBER|Provide unique positions with stable tie breaks|Ordering by a constant
+RANK|Retain peer ties and gaps|Breaking business ties with a unique key
+DENSE_RANK|Count distinct preceding peer groups|Confusing peer groups with row positions|rank
+NTILE|Distribute rows into near-equal buckets|Assuming ties stay together|row_number
+PERCENT_RANK|Interpret relative rank in a partition|Dividing by partition size instead of size minus one|rank
+CUME_DIST|Measure cumulative peer proportion|Ignoring the rest of a tied group|rank
+PERCENTILE_CONT|Interpolate within an ordered distribution|Assuming the result must be observed|avg
+PERCENTILE_DISC|Select an observed percentile threshold|Expecting interpolation|percentile_cont
+LAG|Access a preceding observation at an offset|Confusing missing periods with previous rows|:orders
+LEAD|Inspect future observations within a partition|Crossing customer boundaries|:orders
+FIRST_VALUE|Select the first value in a frame|Omitting a tie-breaker|bounds
+LAST_VALUE|Locate a terminal value within the chosen frame|Leaving the default current-row endpoint|bounds
+ignore IGNORE NULLS and RESPECT NULLS|Distinguish gaps from explicit missing observations|Confusing absent neighbors with NULL neighbors|lag first_value :events ~16
+@Longitudinal calculations|orders partition bounds sum
+running Running balances|Accumulate signed measures in sequence|Double counting peers|:mov
+rolling Rolling windows|Separate row-count windows from calendar windows|Assuming one observation per day|avg dateslice
+delta Period-over-period changes|Compute aligned changes over time|Dividing by missing or zero baselines|lag nullif
+islands Gaps and islands|Identify maximal consecutive runs|Splitting a run on duplicate dates|lag running datediff row_number
+sessionize Sessionization|Segment activity using inactivity thresholds|Resetting exactly at the wrong boundary|islands :events :customeractivity
+topgroup Top N per partition|Apply a declared tie policy per entity|Using a global row limit|rank row_number cte
+dedup Deterministic deduplication|Define survivors by a stable business key|Removing legitimate repeated events|row_number cte :events
+asof As-of lookups|Match the latest eligible history row|Leaking future values|outerapply top :prices
+calendar Calendar densification|Fill absent periods at fixed grain|Treating missing periods as observed zeroes|generate_series leftjoin dateadd
+@Shape transformations|orders group conditionalagg
+pivot PIVOT|Rotate measures onto a known column domain|Allowing accidental grouping columns
+unpivot UNPIVOT|Normalize wide measures|Expecting NULL cells to survive|pivot :wide !shape
+transpose Multi-measure reshaping|Preserve paired metrics during reshaping|Crossing unrelated columns|values crossapply pivot :wide !shape
+## Data modeling and DDL
+@Logical modeling|lines relation inner
+candidate Candidate keys|Find minimal identifying attributes|Retaining redundant key parts
+natural Natural and surrogate keys|Separate durable identity from changing codes|Assuming generated identity enforces business uniqueness|candidate
+fd Functional dependencies|Infer determinants from business rules|Treating sample uniqueness as proof|candidate
+nf1 First normal form|Represent repeating attributes as rows|Packing independent values into lists|fd :attr
+nf2 Second normal form|Remove dependencies on part of a compound key|Checking only surrogate keys|nf1 :supply
+nf3 Third normal form|Isolate transitive dependencies|Copying mutable descriptors across facts|nf2 :buyer
+bcnf Boyce-Codd normal form|Evaluate every nontrivial determinant|Ignoring overlapping candidate keys|nf3 !model
+denorm Intentional denormalization|Budget read benefits against update anomalies|Duplicating measures without refresh rules|nf3
+@Structural operations|line schema !ddl
+createdb Database creation and file layout|Plan data and log capacity in a disposable instance|Confusing file growth with backup|context !instance
+createschema Schema creation and ownership|Separate names from permission boundaries|Giving application objects excessive ownership
+createtable CREATE TABLE|Specify grain, columns and nullability|Accepting implicit nullability defaults|createschema grain
+altertable ALTER TABLE|Stage compatible column changes|Adding required data without a backfill|createtable
+droptable DROP TABLE|Determine dependency-safe removal order|Assuming dependent references disappear|createtable relation
+rename Object renaming|Trace stale references after renames|Assuming stored module text is rewritten|altertable 20
+defaults DEFAULT constraints|Supply omitted values consistently|Expecting explicit NULL to trigger the default|createtable
+required NOT NULL constraints|Enforce required values|Confusing empty strings with NULL|createtable null
+check CHECK constraints|Enforce row predicates with unknown semantics|Expecting UNKNOWN to reject rows|required unknown
+pk PRIMARY KEY|Enforce unique non-null identity|Assuming every primary key must be clustered|candidate required
+unique UNIQUE constraints|Constrain alternate keys with SQL Server NULL behavior|Assuming unlimited duplicate NULLs|candidate null
+fk FOREIGN KEY|Enforce valid references|Assuming a supporting child index is automatic|pk relation :lines
+cascade Referential actions|Plan dependent updates and deletes|Creating multiple cascade paths|fk :lines
+trust Constraint trust and revalidation|Distinguish enabled and trusted checks|Skipping existing rows after re-enabling|fk check
+computed Computed columns|Define a derived attribute|Depending on another computed column|createtable expr
+persist Persisted computed columns|Evaluate storage and determinism requirements|Assuming persistence guarantees indexability|computed
+sparse Sparse columns|Evaluate storage for mostly missing attributes|Ignoring overhead for populated rows|createtable :people 20
+collationdb Collation design|Resolve schema and temporary comparison conflicts|Assuming all databases share a default|collate createtable :people
+@Generated values|notes createtable !ddl
+identity IDENTITY|Define generated increments and reseed behavior|Assuming gapless consecutive values
+scopeid SCOPE_IDENTITY|Identify the last same-scope identity|Applying a scalar result to a batch|identity 20
+globalid @@IDENTITY|Separate session and scope identity|Capturing a trigger-generated identity|scopeid 16
+IDENT_CURRENT|Distinguish object-wide last values|Assuming session isolation|scopeid 16
+IDENT_SEED|Inspect identity origin|Confusing seed and current value|identity 12
+IDENT_INCR|Inspect identity increments|Assuming increment one|identity 12
+identityinsert IDENTITY_INSERT|Preserve imported identities in a controlled load|Leaving session state enabled|identity
+sequence Sequence objects|Plan reusable allocation across tables|Expecting rollback to restore a sequence
+nextval NEXT VALUE FOR|Control allocation order and consumption|Assuming a value is allocated once per statement|sequence
+NEWID|Generate unique surrogate identifiers|Treating random order as stable sampling|uuid 20
+NEWSEQUENTIALID|Compare local sequential allocation with random keys|Expecting global monotonicity across restarts|newid 20
+rowversion ROWVERSION|Recognize a database change token|Treating a binary token as clock time
+## Mutations and working sets
+@Data modification|notes createtable context !write
+insert INSERT VALUES|Create records with explicit column alignment|Depending on physical column order|values
+insertselect INSERT SELECT|Load a set with type and key validation|Replaying already imported rows|insert :line !ddl
+update UPDATE|Scope changed attributes and rows|Changing every row unintentionally|where insert
+updatejoin UPDATE FROM|Choose exactly one source per target|Accepting nondeterministic multiple matches|update inner :lines !ddl
+delete DELETE|Limit removals while respecting dependencies|Deleting a parent before children|where insert fk
+truncate TRUNCATE TABLE|Evaluate page deallocation and identity effects|Assuming row-level delete triggers fire|delete identity !ddl
+output OUTPUT|Capture affected keys and before or after images|Assuming output order follows input|update delete
+merge MERGE|Reason about match classification and multi-match failures|Using target filters as identity conditions|updatejoin delete :lines !ddl
+selectinto SELECT INTO|Infer and check a new table shape|Expecting inherited keys and indexes|project !ddl
+bulk Bulk import|Specify encodings, delimiters and rejection policy|Granting broad file access|insertselect :raw !file
+bcp Bulk export and bcp|Protect delimiters and null semantics across round trips|Assuming a file encodes its schema|bulk :raw !file
+@Temporary storage|line createtable !ddl
+temp Local temporary tables|Stage intermediate rows with session scope|Assuming another connection sees the rows
+globaltemp Global temporary tables|Reason about shared temporary lifetimes|Leaking names or data across sessions|temp !multi 20
+declare DECLARE and scalar variables|Define local state and assign types|Reusing an uninitialized value|expr
+assign SET versus SELECT assignment|Handle no-row and multirow assignments|Retaining a previous variable value|declare 24
+tablevar Table variables|Model batch-scoped intermediate relations|Assuming they live only in memory|declare temp
+tabletype User-defined table types|Define a reusable structured parameter contract|Treating type changes as in-place edits|tablevar
+batch GO and batch boundaries|Separate client batches from server statements|Expecting variables to survive GO|declare 20
+@Transaction control|notes update delete !write
+transaction Explicit transactions|Define an atomic unit and its session lifetime|Leaving an open transaction
+commit COMMIT|Distinguish logical completion and durability|Committing before checks complete|transaction
+rollback ROLLBACK|Restore prior state on failure|Assuming local variables also revert|transaction
+savepoint SAVE TRANSACTION|Recover partially within a valid transaction|Expecting a savepoint to end the transaction|rollback
+nested Nested transaction behavior|Track outer ownership of a transaction|Treating an inner commit as durable|commit rollback
+trancount @@TRANCOUNT|Track opening and closing levels|Inferring committability from depth|nested 20
+xact_state XACT_STATE|Distinguish committable, absent and doomed states|Attempting writes in an uncommittable transaction|rollback 24
+implicit Implicit transaction mode|Identify statements opening implicit transactions|Leaving locks after a read|transaction 24
+abort XACT_ABORT|Analyze runtime error handling by session policy|Assuming every error aborts identically|xact_state
+batchdml Batched modifications|Use stable checkpoints and bounded commits|Skipping rows by offset during deletes|commit ties :line !ddl
+## Programmability
+@Control flow|notes batch !ddl
+if IF and ELSE|Branch on nullable predicates|Assuming UNKNOWN follows the true branch|unknown
+block BEGIN and END|Scope multiple statements under a branch|Controlling only the first statement|if 16
+while WHILE|Bound iterative processing and guarantee termination|Missing a progress condition|block
+break BREAK|Exit the nearest active loop|Expecting outer loops to stop|while 12
+continue CONTINUE|Skip a loop remainder safely|Skipping the increment forever|while 12
+return RETURN|End a module with an integer status|Confusing return status with result rows|if 20
+print PRINT|Report bounded diagnostics|Treating buffered output as real-time data|16
+wait WAITFOR|Bound delayed execution in a lab|Holding locks during delays|transaction !multi 16
+cursor Cursor lifecycle|Manage row traversal and cleanup|Leaking cursor scope|while order
+fetchstatus @@FETCH_STATUS|Associate fetch status with the latest cursor operation|Reading status after another fetch|cursor 16
+@Exceptions|notes block transaction !ddl
+try TRY and CATCH|Separate catchable runtime errors from compilation failures|Assuming all failures enter a local catch
+THROW|Preserve original error context or report a new failure|Replacing diagnostic information|try
+RAISERROR|Interpret legacy severity and formatting behavior|Assuming XACT_ABORT equivalence|throw abort 24
+ERROR_NUMBER|Classify errors by code|Testing localized text instead|try 12
+ERROR_MESSAGE|Capture error details without disclosing secrets|Exposing raw internals|try 12
+ERROR_LINE|Locate a failing statement in the right batch|Counting from the wrong batch|try 12
+ERROR_STATE|Distinguish contexts sharing an error number|Confusing state with severity|try 12
+ERROR_SEVERITY|Interpret failure severity|Assuming every severity keeps a connection alive|try 12
+ERROR_PROCEDURE|Trace module-level failures|Assuming ad hoc failures have a module name|try 12
+errorlegacy @@ERROR|Read immediate status before another statement|Overwriting the diagnostic|try 12
+safetx Transaction-safe error handling|Respect caller transactions on exceptions|Rolling back unrelated caller work|try xact_state savepoint trancount
+@Reusable objects|lines batch schema !ddl
+view Views|Encapsulate a relational result contract|Assuming stored ordering|inner
+viewwrite Updatable views and CHECK OPTION|Preserve the view predicate after modifications|Allowing changed rows to leave the view|view update
+binding SCHEMABINDING|Protect object dependencies from breaking changes|Assuming it materializes results|view
+proc Stored procedures|Separate parameter contracts and returned result sets|Depending on implicit result shape|declare block
+params Input and default parameters|Distinguish omitted from explicitly null inputs|Assuming NULL invokes a default|proc
+outparam Output parameters|Return scalar state to a caller|Forgetting caller output binding|params return
+tvp Table-valued parameters|Pass a strongly typed read-only set|Attempting in-place updates|params tabletype
+nocount SET NOCOUNT|Manage protocol row-count messages|Assuming it resets affected-row state|proc 16
+rowcount @@ROWCOUNT|Capture affected rows immediately|Overwriting the last count|update 20
+ROWCOUNT_BIG|Read wide affected-row counts|Narrowing the receiving variable|rowcount 12
+scalarfn Scalar user-defined functions|Express deterministic scalar transformations|Placing side effects inside a function|declare expr
+inlinefn Inline table-valued functions|Parameterize a single relational expression|Confusing a table source with a scalar|params derived
+multifn Multi-statement table-valued functions|Stage return rows within a function|Assuming ordinary table statistics|inlinefn tablevar
+dmltrigger DML triggers|Enforce statement-wide rules|Reading only one changed row|insert update delete
+transition inserted and deleted tables|Correlate before and after sets|Pairing rows by arbitrary order|dmltrigger
+instead INSTEAD OF triggers|Route modifications through a view|Assuming the original action still occurs|viewwrite transition
+ddltrigger DDL triggers|Scope change notifications without blocking recovery|Capturing server-wide events unnecessarily|dmltrigger !instance
+dynamic Dynamic SQL|Separate query shape from input values|Concatenating untrusted values|proc quotename
+exec EXECUTE and batch scope|Resolve names and scope in invoked statements|Expecting local variables to cross dynamic scope|dynamic
+paramdyn sp_executesql|Define strongly typed bound parameters|Building values into statement text|exec params
+dynpivot Dynamic pivot contracts|Validate and delimit changing column domains|Returning unstable duplicate headers|pivot paramdyn string_agg
+@Additional module boundaries|notes proc !ddl
+synonym Synonyms|Check late-bound object references|Assuming target existence at creation time|schema 20
+moduleupdate CREATE OR ALTER|Preserve object identity and permissions during deployment|Assuming it can change object kind|view ~13 24
+moduleset Persisted module SET options|Distinguish creation-time and execution-time options|Relying on caller settings for captured options|binding 20
+recompileproc Procedure-level recompilation|Compare persistent and per-call recompile choices|Discarding reuse for every execution|params 20
+outputinto OUTPUT INTO|Persist generated row mappings from a statement|Assuming output rows represent committed changes|output tablevar 24
+## Concurrency
+@Isolation semantics|notes safetx !multi
+acid ACID properties|Distinguish atomicity, isolation and durability|Equating commit with serial execution
+dirty Dirty reads|Detect dependence on uncommitted values|Treating transient rows as final|acid
+nonrepeat Nonrepeatable reads|Track changed values between reads|Confusing updates with new qualifying rows|acid
+phantom Phantom reads|Track changes to predicate membership|Protecting only existing rows|nonrepeat
+lost Lost updates|Recognize stale read-modify-write cycles|Overwriting a newer value|acid
+uncommitted READ UNCOMMITTED|Assess inconsistent scans under relaxed isolation|Using it as a correctness guarantee|dirty
+committed READ COMMITTED|Separate committed reads from transaction snapshots|Assuming repeatable results across statements|nonrepeat
+repeatable REPEATABLE READ|Protect previously read records|Assuming predicate ranges are protected|committed phantom
+serial SERIALIZABLE|Prevent phantom membership changes|Ignoring range lock contention|repeatable
+versioning Row versioning|Measure version lifetime against reader duration|Ignoring version storage pressure|committed
+rcsi Read committed snapshot|Reason about statement-level snapshots|Expecting transaction-wide consistency|versioning !isodb
+snapshot SNAPSHOT isolation|Detect write conflicts and repeatable versions|Assuming disjoint writes enforce cross-row rules|versioning !isodb
+skew Write skew|Recognize invariant violations across disjoint updates|Testing only same-row conflicts|snapshot serial !isodb
+optimistic Optimistic concurrency|Detect stale tokens and handle conflicts|Ignoring an affected count of zero|lost rowversion rowcount
+@Lock diagnostics|line acid !multi
+lock Shared and exclusive locks|Interpret compatible readers and incompatible writers|Treating every lock as blocking
+uplock Update locks|Distinguish reservation from exclusive modification|Assuming readers always acquire update locks|lock
+intent Intent locks|Relate parent resource modes to child locks|Interpreting intent as a full table exclusion|lock 24
+rangelock Key-range locks|Relate gap protection to access paths|Assuming an empty result prevents locking|serial lock
+escalate Lock escalation|Evaluate granularity changes under pressure|Assuming a fixed guaranteed threshold|intent
+blocker Blocking chains|Identify head blockers and wait dependencies|Blaming the longest victim|lock
+timeout Lock timeouts|Bound waiting and clean up transaction state|Assuming timeout ends the transaction|blocker
+deadlock Deadlocks|Distinguish cyclic waits from ordinary blocking|Treating every slow request as a deadlock|blocker
+deadgraph Deadlock graphs|Trace resource ownership and victim selection|Confusing victim with sole cause|deadlock !trace
+retry Retry and backoff|Define safe idempotent retries after transient failure|Retrying partial side effects|deadlock safetx
+applock Application locks|Coordinate a named business critical section|Mixing session and transaction ownership|lock
+readpast READPAST queue semantics|Assess skipped locked work and starvation|Assuming page locks are skipped|uplock committed
+holdlock HOLDLOCK and UPDLOCK protocols|Protect conditional writes within explicit transactions|Ending protection before the write|rangelock uplock
+nolock NOLOCK limitations|Recognize duplicate missing and inconsistent reads|Assuming schema locks are bypassed|uncommitted lock 20
+optlock Optimized locking|Evaluate transaction ID locking and qualification behavior|Assuming it is enabled on Express|rcsi !edition ~17 20
+## Documents and specialized types
+@JSON processing|events crossapply ~13
+ISJSON|Distinguish syntactic validity from a required shape|Assuming valid syntax guarantees fields
+jsonpath JSON paths|Distinguish lax and strict navigation|Ignoring case-sensitive path keys|isjson
+JSON_VALUE|Extract scalar members and preserve types|Expecting nested objects from scalar access|jsonpath
+JSON_QUERY|Retain structured fragments|Expecting a scalar result|jsonpath !json
+JSON_MODIFY|Model insert update and deletion in document text|Confusing deletion with explicit JSON null|jsonpath
+OPENJSON|Expand objects and arrays into typed rows|Ignoring missing property semantics|jsonpath
+forjson FOR JSON PATH|Control nested output and null omission|Double escaping embedded fragments|json_query
+autojson FOR JSON AUTO|Predict shape from source hierarchy|Relying on unstable implicit nesting|inner :lines 20
+JSON_PATH_EXISTS|Distinguish absent paths from present nulls|Testing only extracted scalar nullability|jsonpath ~16
+JSON_OBJECT|Construct named object properties|Conflating SQL null omission with JSON null|isjson ~16
+JSON_ARRAY|Preserve element order and missing policy|Dropping null positions|isjson ~16
+JSON_OBJECTAGG|Collect keyed measures at group grain|Allowing duplicate property names|json_object group ~17
+JSON_ARRAYAGG|Collect ordered members per group|Assuming insertion order is preserved|json_array group ~17
+nativejson Native JSON type|Compare native document storage to text|Assuming every JSON text expression is native|isjson ~17 !json
+JSON_CONTAINS|Test typed membership in native JSON|Supplying varchar where native JSON is required|nativejson ~17 !json
+jsonwild Array wildcards and WITH ARRAY WRAPPER|Return multiple path matches as arrays|Assuming scalar extraction supports arbitrary lists|nativejson json_query ~17 !json
+jsonindex JSON indexes|Assess path indexing requirements|Assuming all expressions match indexed paths|nativejson ~17 !jsonlab createtable !jsonlab
+@XML processing|xml crossapply
+xml XML data type|Differentiate fragments from single-root documents|Treating all markup as well formed
+xquery XQuery paths|Select elements attributes and text nodes|Ignoring the path context|xml
+xmlvalue XML value method|Extract a typed singleton|Omitting singleton cardinality|xquery
+xmlexist XML exist method|Test for a nonempty sequence|Confusing a false Boolean item with no item|xquery
+xmlnodes XML nodes method|Expand repeated elements to context rows|Discarding parent correlation|xquery !xml
+xmlquery XML query method|Return a structured fragment|Expecting an implicit scalar|xquery
+xmlmodify XML modify method|Apply XML DML to a target node|Mutating an empty sequence unintentionally|xquery update !xmlLab
+xmlns XML namespaces|Bind names to the correct URI|Matching prefixes without their namespace|xquery !xml
+typedxml XML schema collections|Validate typed XML at ingestion|Ignoring schema version changes|xml createtable !xmlLab
+forxml FOR XML PATH|Control hierarchy and escaping|Treating escaped output as raw text|xml
+xmlraw FOR XML RAW|Define row-centric serialization|Ignoring default attribute layout|xml 16
+xmlauto FOR XML AUTO|Infer nesting from table order|Changing shape through alias changes|xml inner :lines 16
+@Binary and search features|bytes binary
+COMPRESS|Estimate compression benefit and CPU cost|Treating compression as encryption|~13 24
+DECOMPRESS|Restore original bytes and declared type|Decoding bytes under the wrong encoding|compress ~13 20
+BASE64_ENCODE|Transport bytes in text|Confusing transport encoding with confidentiality|~17 20
+BASE64_DECODE|Validate padding and recover bytes|Assuming malformed input is accepted|base64_encode ~17 20
+hash HASHBYTES|Choose canonical representations for change detection|Combining fields without unambiguous boundaries
+CHECKSUM|Interpret fast checksums under collation|Treating equal checksums as identical data|20
+BINARY_CHECKSUM|Compare byte-sensitive change signals|Failing to verify a suspected match|checksum 20
+hierarchyid Hierarchyid|Represent paths and subtree membership|Assuming paths enforce parent existence|path :staff !tree
+hiermove Hierarchyid sibling allocation and reparenting|Preserve path uniqueness during moves|Updating a parent without descendants|hierarchyid :staff !tree
+geometry Geometry|Model planar coordinates and distance|Using angular units as meters|:geo !spatial
+geography Geography|Use geodetic distances and compatible SRIDs|Swapping latitude and longitude|geometry :geo !spatial
+spatialjoin Spatial predicates|Classify containment, intersections and nearest sites|Mismatching reference systems|geography inner :geo !spatial
+fulltext Full-text catalogs and indexes|Assess language-aware tokenization|Assuming full-text is installed|:reviews !fts
+contains CONTAINS|Distinguish token prefix and proximity matching|Treating word search as substring matching|fulltext :reviews !fts
+freetext FREETEXT|Assess meaning-oriented word matches|Expecting an exact phrase filter|fulltext :reviews !fts 24
+fttable CONTAINSTABLE|Interpret ranked term matches|Treating rank as a probability|contains :reviews !fts 24
+freetable FREETEXTTABLE|Join ranked semantic word results|Assuming ranks compare across searches|freetext :reviews !fts 20
+@Vector search|vectors float ~17 !vector
+vector VECTOR data type|Maintain consistent embedding dimension and provenance|Mixing unrelated embedding spaces
+VECTOR_DISTANCE|Interpret cosine Euclidean and dot measures|Sorting a distance like a similarity|vector
+VECTOR_NORM|Assess vector magnitude|Ignoring zero vectors|vector 20
+VECTOR_NORMALIZE|Control normalization before comparison|Dividing by a zero norm|vector_norm 20
+VECTORPROPERTY|Inspect vector dimensions|Assuming dimensional agreement implies semantic agreement|vector 12
+vectorsearch Approximate vector search and vector indexes|Balance recall with search cost|Reporting approximate neighbors as exact|vector_distance !preview
+@Graph data and traversal|staff recursive !graph ~14
+node Graph node tables|Model entity identity separately from relational keys|Treating graph IDs as portable business keys
+edge Graph edge tables|Preserve relationship direction and attributes|Reversing edge endpoints|node
+matchgraph MATCH graph patterns|Read paths across graph relations|Assuming arbitrary path length|edge
+shortest SHORTEST_PATH|Interpret minimum hop paths|Expecting weighted shortest costs|matchgraph ~15
+graphpath LAST_NODE|Correlate endpoints of path patterns|Treating every traversed node as the endpoint|shortest ~15 20
+## Catalog and runtime introspection
+@Metadata resolution|meta schema project
+catalog System catalog views|Join tables, schemas and columns by internal identifiers|Assuming object IDs are global|inner
+information INFORMATION_SCHEMA|Understand portable metadata limits|Treating standard views as full engine metadata|catalog 20
+DB_ID|Resolve database identifiers|Allowing unresolved names to expand DMV scope|16
+DB_NAME|Map database IDs to visible names|Using names as permanent identity|db_id 16
+ORIGINAL_DB_NAME|Distinguish login and current database|Assuming session context never changes|db_name 12
+DATABASEPROPERTYEX|Inspect database options and access mode|Assuming a numeric return for every property|db_name 20
+SERVERPROPERTY|Determine edition and capability gates|Using product labels as version numbers|20
+version @@VERSION|Interpret build strings|Parsing localized descriptive text as a stable API|serverproperty 12
+SCHEMA_ID|Resolve schema-local scope|Assuming a default schema is dbo|16
+SCHEMA_NAME|Reconstruct object names from schema IDs|Ignoring metadata visibility|schema_id 16
+OBJECT_ID|Verify object name and type|Assuming NULL proves absence|catalog
+OBJECT_NAME|Resolve an object ID in the right database|Resolving against the current database by mistake|object_id 16
+OBJECT_SCHEMA_NAME|Disambiguate like-named objects|Omitting database scope|object_id 16
+OBJECT_DEFINITION|Inspect visible module text|Assuming every definition is exposed|object_id view 20
+OBJECTPROPERTY|Inspect object flags|Treating NULL as a negative property|object_id 20
+OBJECTPROPERTYEX|Handle variant-valued object attributes|Assuming an integer result|objectproperty 16
+PARSENAME|Separate multipart identifiers|Treating name parsing as existence validation|16
+COL_NAME|Resolve a column by internal ID|Assuming IDs are contiguous|object_id 16
+COL_LENGTH|Interpret declared column bytes|Treating maximum-length markers as ordinary sizes|object_id 20
+COLUMNPROPERTY|Classify generated and nullable properties|Using display ordinal as column ID|object_id 20 :notes
+TYPE_ID|Resolve a named data type|Ignoring schema-qualified custom types|16
+TYPE_NAME|Interpret user and system type metadata|Confusing alias type with base type|type_id 16
+TYPEPROPERTY|Inspect type precision scale and length|Inferring actual stored size from a type maximum|type_id 16
+SQL_VARIANT_PROPERTY|Inspect the base type of a variant|Casting before inspecting|variant 16 !type
+INDEX_COL|Resolve index key positions|Expecting included columns in the key sequence|catalog 16
+INDEXKEY_PROPERTY|Inspect key sort direction|Using a column ID instead of key ordinal|index_col 16
+INDEXPROPERTY|Inspect index attributes|Misreading inapplicable properties as zero|catalog 20
+STATS_DATE|Track statistics freshness|Equating recency with accuracy|catalog 16
+FILE_IDEX|Resolve a logical database file|Passing a physical path|createdb 12
+FILE_NAME|Map a file ID to its logical name|Assuming instance-wide unique file IDs|file_idex 12
+FILEPROPERTY|Distinguish allocated pages from used pages|Reporting pages as bytes|file_name 20
+FILEGROUP_ID|Resolve filegroup identity|Confusing file and filegroup IDs|createdb 12
+FILEGROUP_NAME|Map storage placement to a database|Assuming all databases use identical groups|filegroup_id 12
+FILEGROUPPROPERTY|Inspect default and read-only filegroups|Equating filegroup and database state|filegroup_id 16
+ASSEMBLYPROPERTY|Inspect managed assembly metadata|Assuming all assemblies are user-deployed|catalog !assembly 12
+statsprop sys.dm_db_stats_properties|Distinguish modification and sampled row counts|Equating the modification counter with changed entities|stats_date 20
+columnsmeta Result-set metadata discovery|Determine names types and nullability before consumption|Assuming every dynamic branch is discoverable|proc 24
+deps Expression dependencies|Trace referenced entities across modules|Assuming dynamic references are always cataloged|view
+GETANSINULL|Interpret legacy default column nullability|Assuming it controls NULL comparisons|createtable 12
+ftprop FULLTEXTSERVICEPROPERTY|Verify installation independently of edition|Inferring component installation from product family|serverproperty 12 !ready
+ftcat FULLTEXTCATALOGPROPERTY|Interpret catalog state in a full-text lab|Treating missing components as empty indexes|fulltext !fts 12
+ftlang Full-text language resources|Identify language-specific word breakers|Assuming language choice follows database collation|fulltext !fts 16
+@Session state|meta context
+spid @@SPID|Identify the current session|Treating a reused session ID as permanent|12
+APP_NAME|Interpret application tags|Trusting client-provided labels for authorization|12
+HOST_NAME|Interpret client host claims safely|Using client-supplied host names as identity|12
+HOST_ID|Distinguish client process and session identifiers|Treating client metadata as authoritative|12
+CONNECTIONPROPERTY|Inspect current transport and authentication|Equating transport with identity|20
+session_id SESSION_ID|Check session identity on builds exposing the function|Confusing documented service behavior with local support|spid !newbuild 12 !newbuild
+CURRENT_REQUEST_ID|Separate simultaneous request IDs|Assuming request IDs are global|spid 12
+CURRENT_TRANSACTION_ID|Relate transaction activity to session state|Assuming one transaction per session lifetime|transaction 16
+SESSION_CONTEXT|Scope typed request metadata to a session|Leaking prior context across pooled calls|~13 !session
+CONTEXT_INFO|Interpret legacy binary session metadata|Assuming a key-value store|binary !session 16
+SESSIONPROPERTY|Inspect active SET options|Assuming all clients share defaults|20
+options @@OPTIONS|Decode session option bits|Confusing server defaults with active settings|bitand 20
+language SET LANGUAGE and @@LANGUAGE|Resolve localized session defaults|Assuming language affects stored dates|datename !session 20
+datefirst SET DATEFIRST and @@DATEFIRST|Predict first-day effects on weekday numbering|Assuming all date functions honor DATEFIRST|datepart !session 20
+dateformat SET DATEFORMAT|Resolve ambiguous input ordering|Assuming display formatting changes|convert !session 20
+minrv MIN_ACTIVE_ROWVERSION|Choose a safe incremental boundary|Advancing beyond an open transaction|rowversion !multi 20
+procid @@PROCID|Identify an executing module|Assuming ad hoc execution has a procedure ID|proc !ddl 12
+@Server counters and configuration|meta serverproperty
+servername @@SERVERNAME|Interpret registered local server identity|Assuming the configured name always matches the host|12
+service @@SERVICENAME|Identify the connected service|Relying on a default instance assumption|12
+connections @@CONNECTIONS|Distinguish cumulative attempts from active sessions|Reporting a cumulative count as concurrency|12
+maxconn @@MAX_CONNECTIONS|Inspect the configured connection ceiling|Treating the ceiling as a sustainable target|12
+maxprec @@MAX_PRECISION|Interpret maximum exact numeric precision|Confusing precision with scale|decimal 12
+textsize @@TEXTSIZE|Identify session output length limits|Assuming truncated output reflects stored length|12
+langid @@LANGID|Identify the active session language ID|Assuming language IDs represent time zones|12
+locktime @@LOCK_TIMEOUT|Interpret default session lock waits|Confusing lock and command timeouts|timeout 12
+packsize @@PACKET_SIZE|Inspect negotiated network packet size|Treating packets as page sizes|12
+idle @@IDLE|Interpret cumulative idle time|Treating lifetime counters as current load|12
+timeticks @@TIMETICKS|Interpret platform timing units|Confusing ticks with seconds|12
+cpu @@CPU_BUSY|Compute bounded CPU activity deltas|Reporting totals without elapsed time|timeticks 12
+iobusy @@IO_BUSY|Distinguish cumulative I/O activity from query latency|Attributing instance activity to a single database|timeticks 12
+totalread @@TOTAL_READ|Interpret physical disk read counters|Equating reads with logical pages|12
+totalwrite @@TOTAL_WRITE|Separate physical writes from row modifications|Interpreting writes as transactions|12
+totalerrors @@TOTAL_ERRORS|Recognize disk error counter scope|Assuming it includes application errors|12
+received @@PACK_RECEIVED|Track incoming network counters|Assuming packets equal calls|12
+sent @@PACK_SENT|Track outgoing network counters|Treating packet counts as byte counts|12
+packerr @@PACKET_ERRORS|Differentiate network and SQL errors|Treating a zero delta as end-to-end proof|12
+cursorrows @@CURSOR_ROWS|Interpret asynchronous and dynamic cursor counts|Treating negative status as a row count|cursor !ddl 12
+cursorstatus CURSOR_STATUS|Test cursor existence and lifecycle|Closing an unallocated cursor|cursor !ddl 16
+nestlevel @@NESTLEVEL|Track procedure call depth|Confusing call depth with transaction depth|proc !ddl 12
+nestedtrig TRIGGER_NESTLEVEL|Bound trigger recursion|Counting unrelated nested triggers|dmltrigger !ddl 16
+eventdata EVENTDATA|Read event metadata in a DDL trigger|Calling outside trigger scope|ddltrigger xml !instance 20
+updatecol UPDATE trigger predicate|Distinguish a targeted column from a changed value|Assuming assignment means value change|transition !ddl 20
+columnsupdated COLUMNS_UPDATED|Decode multi-column update masks|Using display ordinal for bit position|transition bitand !ddl 20
+## Physical design
+@Rowstore layouts|idx createtable catalog !index
+heap Heaps|Evaluate unordered storage and forwarded rows|Assuming an index-free table is contiguous
+btree B+ tree navigation|Relate root branches and leaves to ordered traversal|Treating leaf order as output order|order
+cluster Clustered indexes|Choose narrow stable clustering keys|Equating clustering with primary key|btree pk
+nc Nonclustered indexes|Trace row locators to heap or clustered storage|Ignoring inherited key width|cluster heap
+uqindex Unique indexes|Enforce uniqueness through physical design|Allowing duplicate NULLs unintentionally|nc unique
+compositeidx Composite indexes|Align key prefixes with predicates|Assuming arbitrary key permutations are equivalent|nc
+direction Index key direction|Match mixed sort requirements|Assuming a reverse scan solves every order|compositeidx
+include Included columns|Cover projected payload without widening search keys|Expecting included fields to support a seek|nc
+cover Covering indexes|Balance lookup avoidance and write cost|Duplicating oversized payloads|include compositeidx
+filtered Filtered indexes|Represent a stable subset with selective predicates|Assuming every parameter implies the filter|nc where :tickets
+computedidx Computed column indexes|Assess expression determinism and precision|Ignoring SET requirements|computed nc
+indexedview Indexed views|Balance materialization costs and read reuse|Assuming automatic substitution on Express|binding uqindex
+fill Fill factor and page splits|Plan free space for measured insert patterns|Applying low fill factors indiscriminately|cluster
+compression Row compression|Estimate compact row storage|Assuming all data types shrink|cluster
+pagecompress Page compression|Evaluate prefix and dictionary reuse|Ignoring write overhead|compression
+@Columnar and specialized indexes|events nc !index
+columnstore Columnstore architecture|Relate compression and rowgroups to analytical workloads|Using rowstore assumptions for segments
+cci Clustered columnstore|Design an analytic base layout|Ignoring small load fragmentation|columnstore
+ncci Nonclustered columnstore|Balance hybrid read and maintenance costs|Duplicating unsupported payload types|columnstore
+segments Segment elimination|Assess segment ranges against filters|Assuming all rowgroups can be skipped|columnstore
+deltaStore Delta stores and tuple mover|Diagnose undersized compressed groups|Equating inserts with immediate compression|columnstore
+xmlindex Primary and secondary XML indexes|Relate path access to index choice|Building secondary structures without prerequisites|xquery :xml !xmlLab
+spatialindex Spatial indexes|Measure candidate reduction and residual tests|Ignoring object extents|spatialjoin :geo !spatial
+memory Memory-optimized tables|Evaluate durability modes and memory budget|Assuming unlimited Express memory|createtable !memory
+hashidx Hash indexes|Size buckets for equality access|Expecting efficient range scans|memory !memory
+@Partitioning and upkeep|idx cluster !partition
+filegroup Filegroups and data files|Plan logical and physical placement|Equating a partition with a physical disk|filegroup_id
+pf Partition functions|Assign exact boundary values to ranges|Confusing left and right inclusivity|filegroup
+ps Partition schemes|Map partitions onto filegroups|Leaving future partitions unmapped|pf
+partitionfn $PARTITION|Inspect partition membership|Assuming partition numbers are stable after splits|pf 20
+align Aligned indexes|Coordinate unique keys and partition keys|Ignoring partition key constraints|ps uqindex
+switch Partition switching|Validate metadata-only movement requirements|Mismatching constraints or target contents|align check
+sliding Sliding window retention|Plan split switch and merge cycles|Splitting a populated partition unnecessarily|switch
+eliminate Partition elimination|Verify pruning from actual plans|Assuming partitioning speeds every query|ps !partition
+fragment Fragmentation and page density|Distinguish page packing from logical fragmentation|Treating small indexes like large indexes|!index
+reorg Index reorganization|Choose incremental maintenance based on evidence|Assuming statistics refresh automatically|fragment !index
+rebuild Offline index rebuild|Budget locks log use and storage|Rebuilding every index on a schedule|fragment !index
+online Online index creation and rebuild|Assess blocking phases and edition requirements|Assuming online means lock-free|rebuild !edition
+resumable Resumable index operations|Plan pause resume and cleanup|Ignoring persistent resources during pause|online !edition 24
+## Execution and optimization
+@Plan interpretation|idx nc inner
+est Estimated execution plans|Interpret optimizer predictions without running a workload|Treating estimates as measurements| catalog !work
+actual Actual execution plans|Compare runtime counters across operators|Executing writes merely to inspect a plan|est !work
+io STATISTICS IO|Separate logical and physical read counts|Equating cached reads with zero work|actual !work
+timing STATISTICS TIME|Separate compilation CPU and elapsed time|Interpreting a single fast run as stable|actual !work
+scan Table and index scans|Evaluate scan cost against returned fraction|Assuming every scan is wrong|actual heap !work
+seek Index seeks|Separate access predicates from residual filters|Assuming any seek reads few rows|actual compositeidx !work
+lookup Key and RID lookups|Estimate repeated base-row access|Ignoring lookup execution count|seek cover !work
+loops Nested loops|Relate outer cardinality to repeated probes|Ignoring missing inner indexes|seek inner !work
+mergejoin Merge join algorithm|Evaluate sorted input costs and duplicate handling|Ignoring sorting requirements|order actual !work
+hashjoin Hash join algorithm|Analyze build-side size and probe cost|Ignoring skew and grant limits|actual !work
+adaptive Adaptive joins|Interpret runtime switching thresholds|Expecting this plan operator on Express|loops hashjoin !edition
+sort Sort operators|Associate order requirements with materialization cost|Ignoring sort width|actual order !work
+streamagg Stream aggregates|Recognize ordered grouping opportunities|Ignoring upstream sort cost|actual group !work
+hashagg Hash aggregates|Relate distinct groups to memory needs|Sizing by row count alone|hashjoin group !work
+spool Eager and lazy spools|Interpret intermediate reuse and rewinds|Assuming every spool should be removed|loops actual !work
+grant Memory grants|Compare estimated need and actual use|Maximizing one request at the expense of concurrency|sort !work
+spill Tempdb spills|Connect workfile pressure to poor estimates|Blaming storage before testing the estimate|grant !work
+parallel Parallel exchanges and MAXDOP|Read exchange distribution and worker skew|Assuming more threads always help|actual !work
+batchmode Batch mode versus row mode|Evaluate columnstore batch processing|Assuming batch mode on rowstore is available|columnstore :events !work
+@Selectivity and rewrites|idx actual
+sarg SARGability|Preserve usable search arguments|Wrapping indexed keys in avoidable transforms|seek !work
+implicitplan Implicit conversion costs|Locate type conversion on access columns|Assuming equivalent values imply equivalent plans|precedence sarg !work
+likeplan Prefix and substring search plans|Assess useful prefix selectivity|Expecting a leading wildcard seek|like sarg :people !work
+dateplan Temporal search optimization|Align interval bounds with index order|Converting every stored timestamp|dateslice sarg !work
+ce Cardinality estimation|Compare estimated and actual row flow|Looking only at final totals|actual !work
+stats Statistics histograms|Interpret steps and leading key boundaries|Assuming one step per distinct value|ce !work
+density Density vectors|Assess multi-column average selectivity|Assuming independence under correlation|stats !work
+statsupdate Statistics maintenance|Choose sampling and refresh policies|Refreshing without checking changes|stats !index
+skewplan Skew and correlated predicates|Contrast rare and dominant populations|Testing only typical values|ce density !work
+goal Row goals|Explain first-row versus throughput optimization|Treating TOP as a free performance fix|top loops !work
+rewrite Equivalent query rewrites|Prove result equivalence before timing|Losing duplicates or NULL semantics|except io timing !work
+@Plan reuse and monitoring|idx actual !work
+cache Plan cache and reuse|Distinguish reusable and one-off shapes|Clearing a shared cache for tests|paramdyn
+sniff Parameter sniffing|Relate compile inputs to runtime skew|Diagnosing every slow parameter as sniffing|cache skewplan
+recompile Recompilation|Trade compilation time for input-specific plans|Recompiling cheap requests unnecessarily|sniff
+hints Query and table hints|Evaluate targeted overrides with exit criteria|Assuming fixed hints age well|sniff
+psp Parameter-sensitive plan optimization|Inspect eligible dispatcher variants|Assuming all predicates get variants|sniff ~16
+oppo Optional parameter plan optimization|Recognize dynamic optional predicates|Assuming every optional filter qualifies|psp conditional ~17
+inlining Scalar UDF inlining|Evaluate eligibility and plan transformation|Assuming every function inlines|scalarfn ~15
+deferred Table variable deferred compilation|Relate first-execution cardinality to plan reuse|Assuming full distribution statistics|tablevar cache ~15
+interleave Interleaved execution|Assess cardinality corrections for table functions|Expecting all contexts to interleave|multifn ce ~14
+feedback Memory grant feedback|Analyze grant adaptation across repeated executions|Expecting feedback on Express|grant !edition
+qs Query Store capture|Plan capture policy and size limits|Expecting new history on a sealed database|cache !qs
+qsruntime Query Store runtime intervals|Compare weighted observations across windows|Averaging aggregates without execution counts|qs !qs
+qsforce Plan forcing|Identify regressions and monitor forcing failures|Treating forcing as permanent repair|qsruntime !qs
+qshints Query Store hints|Control plan behavior without changing application text|Forgetting persistent interventions|qs hints !qs ~16
+autotune Automatic plan correction|Evaluate automatic regression responses|Assuming Query Store implies automatic tuning|qsforce !edition
+dmv Dynamic management views|Distinguish current state from cumulative counters|Inferring history after counter resets|catalog !trace
+waits Wait statistics|Attribute waits using scoped deltas|Ranking lifetime totals blindly|dmv blocker !trace
+missing Missing index recommendations|Consolidate overlapping suggestions|Treating recommendations as deployment instructions|dmv cover !trace
+xe Extended Events|Scope low-volume diagnostics with retention limits|Collecting sensitive payloads indiscriminately|dmv !trace
+benchmark Repeatable performance experiments|Control input distribution cache state and load|Publishing timing without correctness checks|rewrite skewplan
+## Security and governance
+@Principals and permissions|meta schema context !security
+auth Windows authentication and logins|Separate server authentication from database access|Assuming login creation grants table access
+dbuser Database users|Map database identities to logins or contained principals|Treating a user as a server login|auth
+role Database roles|Assign permissions through minimal memberships|Using owner rights for convenience|dbuser
+grantperm GRANT|Scope permissions to the smallest securable|Granting database rights for one object|role
+deny DENY|Reason about explicit denial and exceptions|Ignoring ownership and column exceptions|grantperm
+revoke REVOKE|Remove direct entries and reevaluate inheritance|Assuming revoke creates a denial|grantperm
+chainsec Ownership chaining|Assess permissions across module boundaries|Assuming dynamic SQL inherits a chain|role proc
+executeas EXECUTE AS and REVERT|Bound impersonation lifetime|Leaving elevated context on a pooled connection|dbuser
+signing Module signing|Delegate narrowly scoped access|Forgetting signatures after module changes|proc grantperm
+leastpriv Effective least privilege|Verify useful access and expected denials|Testing only as a sysadmin|deny revoke executeas
+@Identity inspection|meta dbuser
+SYSTEM_USER|Identify the current security context|Assuming it identifies the original caller|16
+ORIGINAL_LOGIN|Resolve the original login after impersonation|Equating it with a database user|executeas !security 16
+CURRENT_USER|Identify the active database principal|Confusing user and login namespaces|16
+SESSION_USER|Interpret session user context|Assuming impersonation has no effect|16
+USER_NAME|Resolve database principal IDs|Interpreting a server ID as a database ID|16
+USER_ID|Resolve legacy user identifiers|Using deprecated metadata for new designs|12
+DATABASE_PRINCIPAL_ID|Resolve database principals by name|Ignoring metadata visibility|16
+SUSER_SNAME|Resolve a security identifier to login context|Exposing principal names in artifacts|16
+SUSER_SID|Compare login identity by SID|Matching recreated names as identical principals|16
+SUSER_ID|Interpret server principal identifiers|Assuming IDs persist across instances|12
+SUSER_NAME|Look up a server principal by ID|Confusing SID and numeric ID|12
+IS_MEMBER|Check current token membership|Inferring direct grants from membership|role 16
+IS_ROLEMEMBER|Evaluate a database role relationship|Treating unknown membership as false|role 20
+IS_SRVROLEMEMBER|Check server role membership limits|Using server roles to infer object permissions|role 16
+HAS_PERMS_BY_NAME|Probe one effective permission|Equating NULL with denial|grantperm
+permissions fn_my_permissions|Inventory effective permissions on a securable|Ignoring inherited rights|grantperm 24
+LOGINPROPERTY|Interpret non-sensitive login policy metadata in a fictional snapshot|Confusing unavailable metadata with a false policy flag|auth !policy 16
+legacyperm PERMISSIONS|Recognize legacy permission bitmaps and modern replacements|Treating obsolete masks as complete effective grants|has_perms_by_name 12
+builtinperm fn_builtin_permissions|Relate permission names to securable classes|Treating the permission vocabulary as actual grants|grantperm 20
+@Data protection|people leastpriv !security
+rls Row-level security|Model predicate-based tenant separation|Testing with only one tenant|inlinefn
+mask Dynamic data masking|Separate presentation controls from access controls|Treating masking as encryption
+classification Data classification|Attach business sensitivity metadata|Assuming labels enforce access|20
+audit Database audit|Define minimal auditable actions and retention|Recording unnecessary sensitive values|!trace
+encryptcell Symmetric column encryption|Plan key hierarchy and session key lifetime|Storing key material with data|binary
+always Always Encrypted|Separate client and engine trust boundaries|Assuming arbitrary server expressions work|encryptcell !client
+tde Transparent data encryption|Evaluate at-rest coverage and key recovery|Assuming it restricts query access|encryptcell !edition
+inject Injection prevention|Separate data binding from identifier allowlists|Trusting escaping alone|paramdyn quotename
+ledger Ledger tables|Evaluate tamper evidence and external digest custody|Equating verification with access prevention|createtable !ledger ~16
+## Reliability and administration
+@Storage and recoverability|meta createdb transaction !instance
+txlog Transaction log structure|Relate log records to crash recovery|Confusing log reuse with file shrink
+vlf Virtual log files and growth|Evaluate growth increments and reuse waits|Shrinking after every burst|txlog
+simple Simple recovery model|Plan full-backup exposure and log reuse|Expecting arbitrary point-in-time recovery|txlog
+fullmodel Full recovery model|Establish and preserve the log chain|Switching models without starting backups|simple
+bulkmodel Bulk-logged recovery|Evaluate minimally logged recovery trade-offs|Assuming every point inside a bulk operation is recoverable|fullmodel bulk
+rpo Recovery objectives|Translate business loss and outage tolerances into restore plans|Measuring backup duration alone|simple
+backup Full backups|Define a restorable consistent base|Assuming a successful job proves recovery|rpo
+diff Differential backups|Track changes since the differential base|Restoring every differential in sequence|backup
+copyonly Copy-only backups|Preserve the differential base during ad hoc copies|Treating copy-only as the next base|diff 24
+logbackup Transaction log backups|Identify required chain continuity|Leaving gaps between log backups|fullmodel backup
+tail Tail-log backups|Assess final recoverable changes before restore|Overwriting a source before preserving its tail|logbackup
+verify Backup checksums and verification|Separate media checks from recovery drills|Assuming VERIFYONLY proves logical consistency|backup
+restore Restore with relocation|Map logical files to isolated destinations|Overwriting active database files|verify
+recovery Restore sequencing|Choose recovering and nonrecovering states|Recovering before applying logs|restore diff logbackup
+pit Point-in-time recovery|Map a recovery target to the correct log interval|Restoring beyond the failure point|recovery tail
+backupzip Backup compression|Balance compression and resource limits|Assuming Express can create compressed backups|backup !edition 20
+backupcrypt Backup encryption|Preserve recoverable key custody|Losing certificate dependencies|backup encryptcell !edition
+checkdb DBCC CHECKDB|Interpret consistency evidence and recovery choices|Treating destructive repair as routine|restore
+recoverytest Disaster recovery rehearsals|Verify data permissions and time objectives after recovery|Stopping at successful restore|checkdb pit rpo
+dbsnap Database snapshots|Plan a point-in-time read-only view and growth budget|Treating a dependent snapshot as an independent backup|backup
+filestream FILESTREAM storage|Evaluate external binary storage lifecycle|Treating engine-managed files as ordinary user files|binary !filestream
+filectx GET_FILESTREAM_TRANSACTION_CONTEXT|Interpret transactional streaming context|Expecting a usable token outside an active transaction|filestream !filestream 16
+@Operations|meta txlog !instance
+tempdb Tempdb capacity and contention|Separate version store, temporary objects and workfiles|Changing shared files without evidence|temp versioning
+filesize Capacity planning and autogrowth|Forecast data log and temporary demand|Counting free database pages as free disk|vlf fileproperty
+adr Accelerated database recovery|Evaluate persistent version storage and rollback|Assuming no additional storage cost|versioning ~15 !edition
+maintenance Maintenance orchestration|Define dependencies, observability and retry boundaries|Scheduling overlapping heavy work|checkdb rebuild
+agent SQL Server Agent jobs|Design job steps and failure notifications|Assuming Agent is available on Express|maintenance !edition
+ha Availability groups and failover|Distinguish high availability from recoverable history|Treating replicated errors as reversible|rpo !edition
+shipping Log shipping|Analyze standby lag and restore continuity|Assuming automatic failover|logbackup !edition
+replication Replication publishing|Evaluate distributor and subscriber boundaries|Assuming Express can publish transactional changes|pk !edition
+cdc Change data capture|Interpret txlog-driven before and after images|Assuming CDC is available on Express|txlog !edition
+tracking Change tracking|Maintain synchronization versions and retention windows|Expecting historical column values|pk !tracking
+broker Service Broker queues|Model reliable asynchronous delivery boundaries|Assuming full broker functionality on Express|transaction !edition
+resource Resource Governor|Model workload classification and resource pools|Confusing database MAXDOP with resource governance|parallel !edition
+## Data engineering
+@Historical state|segment asof !history
+period System-versioned temporal tables|Design current and history period columns|Confusing system time with business validity|dt2 pk ~13
+systemtime FOR SYSTEM_TIME AS OF|Reconstruct a past database state|Using local time without conversion|period ~13
+temprange Temporal range queries|Distinguish overlapping and contained versions|Including the wrong endpoint|period ~13
+retention Temporal history retention|Plan cleanup and validation|Removing history required by reports|temprange ~13
+scd1 Type 1 dimensions|Define overwrite behavior for corrections|Erasing attributes that require history|update
+scd2 Type 2 dimensions|Preserve versions and nonoverlapping intervals|Opening multiple current versions|scd1 lead
+bitemp Bitemporal modeling|Distinguish business-effective and system-recorded time|Using ingestion date as effective date|scd2 period
+@Ingestion contracts|raw try_convert !pipeline
+stage Raw landing and lineage|Retain reproducible source identity and original fields|Normalizing before preserving evidence|insertselect
+profile Data quality profiling|Measure completeness, uniqueness and validity separately|Conflating repeated and missing identifiers|countdistinct !ready group
+reject Quarantine and reason codes|Capture multiple validation failures per record|Stopping after the first error|stage searched
+orphan Orphan reconciliation|Separate unresolved keys from malformed identifiers|Accepting failed conversions as valid NULL keys|anti :orphan !ready
+match Entity resolution|Score plausible matches and ambiguous ties|Merging similar names automatically|collate rank :people !pairs
+idempotent Idempotent loading|Define replay-safe keys and side effects|Treating arrival time as identity|stage unique
+watermark Incremental watermarks|Track stable composite high-water boundaries|Dropping rows tied at the last timestamp|idempotent ties :events
+late Late-arriving facts|Repair earlier periods without duplicating facts|Ignoring out-of-order arrivals|watermark :events
+upsert Concurrent upserts|Preserve uniqueness under racing writers|Assuming a match check serializes writes|idempotent serial merge !multi
+reconcile Source-to-target controls|Balance accepted rejected and deferred rows|Comparing totals at different grains|stage profile
+drift Schema drift|Version field contracts and reject incompatible changes|Binding incoming columns by ordinal|stage altertable
+checksumload Change detection|Detect real updates using canonical values|Trusting checksums without comparing data|hash nullsafe
+restart Restartable pipelines|Resume from a durable batch boundary|Advancing state before commit|watermark safetx
+@Warehousing|lines nf3 group
+star Star schema modeling|Separate dimensions facts and grain|Repeating header measures on every line| grain
+conform Conformed dimensions|Define shared keys across business processes|Joining incompatible natural keys|star :bill
+factless Factless facts|Measure occurrence and absence independently|Counting only completed events|star :campaign :track
+snapshotfact Periodic snapshots|Distinguish balances from flows|Summing inventory snapshots over time|star :mov !snap running
+accumulate Accumulating snapshots|Track process milestones and open cases|Treating open durations as zero|star :fulfil :history
+bridgeweight Bridge weighting|Allocate facts across many-to-many categories|Allocating the full amount to each member|star bridge :supply !weight
+additivity Semi-additive measures|Choose valid aggregation axes|Summing rates across periods|star :rates
+@External data contracts|raw stage !file
+openrowset OPENROWSET BULK|Distinguish local file scope from client paths|Assuming the interactive identity controls file access|bulk
+formatfile Bulk format files|Map file fields independently of destination order|Ignoring source encoding and terminators|bulk 24
+csv CSV quoting and embedded records|Preserve delimited text with embedded separators|Splitting quoted records on every comma|bulk
+external External table contracts|Assess external schemas and capability limits|Assuming local transactional guarantees|!external
+@Backend contracts|orders transaction
+keyset Keyset pagination|Define stable continuation tokens|Using a nonunique last value|page logic
+api Result-set contracts|Specify stable types names and ordering across versions|Returning unversioned wildcard shapes|proc alias !ddl
+idemapi Request idempotency|Separate repeated requests from legitimate repeat orders|Generating a new retry key on every attempt|retry unique !multi
+queue Transactional outbox|Coordinate durable state and event publication|Assuming remote delivery is atomic|retry readpast !multi
+pool Connection pooling state|Guard request boundaries under reused sessions|Leaving session state from prior work|session_context !client
+@Application data access|orders api !client
+odbc ODBC connection lifetime|Specify transaction ownership and bounded command timeouts|Reusing a failed transaction on another request
+bindingclient Driver parameter binding|Preserve SQL types nullability and lengths across driver calls|Inferring a narrow type from the first row|odbc paramdyn
+stream Streaming result consumption|Bound memory for ordered result processing|Buffering an entire large result|odbc keyset
+batchbind Array binding and batch sizes|Balance network calls against rollback cost|Assuming a successful batch committed all rows|bindingclient batchdml
+cancel Command cancellation|Check transaction outcome after a client timeout|Retrying a request with an unknown commit outcome|odbc retry
+contracts Multiple result sets|Validate response order and consume deferred errors|Stopping at the first success message|odbc nocount
+## Business intelligence
+@Commerce and finance|bill preagg conditionalagg
+bookings Gross checkout value|Classify orders before cancellations and returns|Labeling all attempts as realized revenue
+realized Net captured sales|Separate captures from authorizations and credits|Subtracting a negative refund twice|bookings
+invoice Invoice reconciliation|Reconcile issued totals to tender and frozen lines|Comparing unrelated issue and payment dates|realized
+splitpay Split tender attribution|Allocate captured amounts by payment method|Assigning full order value to each method|realized
+decline Payment decline rate|Define attempt-level success and terminal state|Using processor events as attempts|:charges
+aov Average order value|Choose qualifying orders and denominators|Averaging line totals instead of orders|bookings avg :lines
+discount Discount leakage|Test effective discount and coupon attribution|Treating rounded savings as nominal rates|round :coupon
+returnrate Return incidence and severity|Separate returned units from order-level refunds|Counting all order units as returned|:returns
+margin Contribution margin|Separate known costs from missing fulfillment expenses|Using current quotes as historical realized costs|realized :cost !cost
+fxrate Currency translation|Apply rates by market and effective period|Multiplying using the inverse quotation|asof :fx
+budget Budget variance|Compare performance at a common planning grain|Repeating annual targets on each day|:orders !budget
+share Mix and share of total|Choose the correct retained population for proportions|Computing the denominator after filtering|over :lines :brand
+growth Comparable period growth|Compare aligned completed periods|Contrasting a partial period with a complete year|delta :orders
+pareto Pareto contribution|Define cumulative share including boundary peers|Breaking tied contributors arbitrarily|running rank :lines
+@Customer and campaign measures|campaign leftjoin conditionalagg
+funnel Ordered funnel analysis|Define stage order and attribution windows|Counting later stages without earlier eligibility|lag lag
+attribution First and last touch attribution|Assign conversions to eligible prior contacts|Giving credit to a later contact|asof
+lift Campaign incrementality|Distinguish descriptive response from causal lift|Ignoring assignment bias|funnel !experiment
+roi Campaign return on spend|Compare attributed net revenue with actual spend|Treating budget as actual cost|attribution realized :coupon !spend
+abandon Basket abandonment|Separate pending from abandoned carts at cutoff|Assuming every unconverted cart is abandoned|:cart !expiry
+rfm Recency frequency and monetary segmentation|Score comparable active populations|Ignoring customers with no purchases|ntile :buyer
+loyalty Loyalty liability|Track point balances and redemption assumptions|Inferring cash liability from earned points alone|running :reward !points
+mrr Monthly recurring revenue|Align active subscription terms to month boundaries|Including cancelled service after expiration|calendar :sub
+changes Subscription movement bridge|Separate new lost expanded and contracted value|Inferring plan changes from current state|mrr :sub !plans
+@Operations and workforce|fulfil datediff conditionalagg
+ontime On-time delivery|Define due populations and late open shipments|Counting pending shipments as timely
+fillrate Unit fill rate|Reconcile explicit splits with implicit complete shipments|Using only explicit parcel lines|preagg :ship leftjoin
+turnover Inventory turnover|Compare dispatch to average inventory at aligned grain|Treating a closing balance as a period average|snapshotfact :mov !snap
+stockout Stockout duration|Bound time below reorder threshold|Inferring intraday availability from quarterly postings|running :mov !stocktime
+supplier Supplier reliability|Compare quoted and realized lead times|Failing to weight by order volume|:po
+sla Support SLA compliance|Treat open cases as censored at an evaluation cutoff|Assuming a universal response deadline|:ticket !sla
+fraud Fraud detection performance|Separate flagged activity from confirmed loss|Treating a risk score as ground truth|:fraud !labels
+headcount Point-in-time headcount|Resolve effective employment intervals|Assuming current staff represent prior headcount|:staff
+comp Compensation progression|Align raises with employment and reporting periods|Interpreting annual rates as disbursements|asof :pay
+absence Attendance and utilization|Distinguish missing shifts from zero minutes|Treating unsampled dates as absences|:attendance !schedule
+## Applied statistics and data science
+@Customer lifecycle|buyer calendar conditionalagg
+cohort Cohort construction|Anchor membership to a reproducible first event|Reassigning customers on every purchase|min group
+retentioncurve Retention curves|Align cohort ages and observable periods|Treating immature cohorts as churned|cohort datediff calendar
+churn Churn and reactivation|Define inactive thresholds and return events|Ignoring right-censoring|retentioncurve lag
+survival Survival risk sets|Measure event-free exposure and censoring|Removing censored observations from earlier intervals|retentioncurve :sub
+ltv Observed customer lifetime value|Aggregate net value over a fixed observation horizon|Projecting future value from short tenure|cohort realized :lifetime
+segmentchange Segment transition matrices|Trace movement between consecutive effective attributes|Pairing unrelated customer histories|lag :segment
+basket Market basket affinity|Compute support confidence and lift on distinct baskets|Counting symmetric pairs twice|self countdistinct :lines
+recommend Recommendation candidate ranking|Exclude previous purchases and rank by past affinity|Leaking future purchases into training|basket topgroup !recommend
+@Time series|orders rolling calendar
+trend Trend decomposition|Separate long-run drift from recurring variation|Fitting a trend to uncorrected peaks|growth
+season Seasonal indices|Compare equivalent calendar units across years|Ignoring unequal exposure lengths|trend
+moving Weighted moving averages|Normalize weights over observed windows|Using the same denominator with short windows|rolling
+ewma Exponentially weighted smoothing|Propagate a stateful estimate in temporal order|Choosing inconsistent initial conditions|recursive moving
+anomaly Time-series anomaly flags|Bound expected variation using past windows|Including the target in its own baseline|stdev rolling
+forecast Forecast backtesting|Use rolling origins and honest horizons|Testing only a single favorable period|moving
+accuracy Forecast error metrics|Compare absolute squared and relative error|Using percentage error at zero actuals|forecast nullif
+@Statistical features|orders avg float
+median Median and interquartile range|Interpret robust location and spread|Mixing discrete and interpolated cutoffs|percentile_cont
+outliers Outlier treatment and winsorization|Preserve flags alongside capped measures|Silently deleting high-value customers|median
+zscore Standard scores|Scale within the intended population|Dividing by zero dispersion|stdev nullif
+minmax Min-max scaling|Normalize against fixed training ranges|Assuming constant features have positive range|min max nullif
+correlation Pearson correlation|Use complete observation pairs and inspect degeneracy|Mixing independent missing-value filters|stdevp :line :reviews
+cov Covariance|Match sample and population denominators|Mixing means from different populations|avg :line :reviews
+regression Simple linear regression summaries|Compute sufficient statistics and inspect residuals|Mistaking association for causal effect|cov correlation :line :reviews
+sampling Random sampling|Distinguish page-level sampling from independent rows|Assuming an exact sample size|rand newid
+strata Stratified sampling|Preserve small subgroups with explicit weights|Treating strata as equally prevalent|sampling row_number :people
+abtest Experimental group balance|Check allocation ratios and baseline balance|Using post-treatment features|strata !experiment :campaign
+uncertainty Confidence intervals|Represent sampling uncertainty and effective counts|Assuming repeated events are independent|stdev sqrt !experiment :campaign
+impute Missing-value imputation|Keep missingness flags and reference populations|Filling missing with true zero silently|coalesce median :credit
+features Point-in-time feature construction|Restrict each feature to information available at scoring|Joining the latest known outcome|asof :lifetime
+split Training and evaluation partitions|Avoid leakage across time and repeated entities|Splitting correlated rows independently|features
+confusion Classification confusion matrix|Reconcile predicted and labeled populations|Excluding unresolved labels silently|conditionalagg :fraud !labels
+precision Precision and recall|Evaluate asymmetric false positive and false negative costs|Using accuracy alone for rare events|confusion :fraud !labels
+threshold Threshold trade-offs and ROC analysis|Sweep cutoffs with tie-aware rates|Scoring tied predictions in arbitrary order|precision rank :fraud !labels
+driftmetric Distribution drift|Compare stable bins across observed periods|Changing bucket definitions between periods|cohort ntile
+privacy Small-cell disclosure controls|Assess suppression and differencing risk|Exposing suppressed values via totals|sets :people !privacy

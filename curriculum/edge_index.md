@@ -1,0 +1,60 @@
+# Phase 1 edge references
+
+IDs reference the exact named witnesses in [the verified manifest](../docs/edge_manifest.md). They identify relevant records. Further boundaries are specified separately.
+
+- E01 · A/B / NULL and missing optional attribute
+- E02 · A/B / Empty versus NULL
+- E03 · A/B / Whitespace only
+- E04 · A/B / Zero with nullable credit
+- E05 · A/B / Nullable expression and UNKNOWN comparison
+- E06 · A/B / Mixed case under sensitive collation
+- E07 · A/B / Accent-sensitive and similar names
+- E08 · A/B / Unicode
+- E09 · A/B / Apostrophe
+- E10 · A/B / Leading, trailing and repeated spaces
+- E11 · A/B / Special characters and SQL wildcards
+- E12 · A/B / Long strings
+- E13 · A / Nullable FK and all-NULL group
+- E14 · C / Negative adjustment
+- E15 · C / Large credit outlier
+- E16 · C / Small exact decimal
+- E17 · C / Half-cent rounding boundary
+- E18 · C / Integer division with remainder
+- E19 · C / Zero denominator
+- E20 · C/F / Repeated numerical values and tied ranks
+- E21 · D / Leap day and month end
+- E22 · D / Midnight and year boundary
+- E23 · D / Multiple time zones and daylight saving jump
+- E24 · D / Missing optional timestamp
+- E25 · D / Historical span
+- E26 · D / Future-valid at snapshot 2026-01-01
+- E27 · D / Timestamp precision variants
+- E28 · E / Customers without orders
+- E29 · E / Optional order relationship
+- E30 · E / Products without sales
+- E31 · E/F / Empty category
+- E32 · E / Warehouse without stock
+- E33 · E / Hierarchy root
+- E34 · E / Self-referencing reports
+- E35 · E / Multiple addresses
+- E36 · E / Multiple payments
+- E37 · E / Partial shipment
+- E38 · E / Partial refunds
+- E39 · E / Many-to-many sourcing
+- E40 · F / Repeated purchases, consecutive dates, gaps and islands
+- E41 · F / Inactivity
+- E42 · F / Duplicate business events and identical timestamps
+- E43 · F / Cohorts and retention
+- E44 · F / Churn and active membership
+- E45 · F / Running totals and rolling windows
+- E46 · F / Changing segments
+- E47 · F / Historical attributes
+- E48 · F / Skew and unequal group sizes
+- E49 · G / Raw duplicates
+- E50 · G / Malformed numeric
+- E51 · G / Invalid date
+- E52 · G / Missing mandatory field
+- E53 · G / Orphan
+- E54 · G / Incorrect status
+- E55 · G / Inconsistent formats
+- E56 · G / Incomplete records

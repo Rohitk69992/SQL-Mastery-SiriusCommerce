@@ -25,3 +25,5 @@ backups/
 data/
 *.zip
 *.dump
+!curriculum/concept_inventory.csv
+!curriculum/database_coverage_matrix.csv

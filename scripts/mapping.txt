@@ -1,0 +1,64 @@
+orders|Orders.CustomerId,OrderedAt,Status,Total|25 40 41 45 48|Repeated buyers at adjacent periods and on both sides of a cutoff
+people|Customers.FullName,Email,Nickname,MarketId|1 2 3 6 7 8 9 10 11 12|Accented and mixed-case names alongside empty, padded and absent nicknames
+credit|Customers.CreditLimit,Nickname|1 4 5 15|Missing limits, exact zero and a high outlier
+buyer|Customers.JoinedAt Orders.CustomerId,OrderedAt,Status,Total|28 40 41 43 48|Unmatched customers, multiple purchases and inactive cohorts
+pay|Employees.DepartmentId,HiredOn SalaryHistory.EmployeeId,EffectiveOn,AnnualUSD|20|Equal salaries across employees and successive rates within an employee
+line|OrderItems.OrderId,Qty,UnitPrice,Discount|16|Small unit prices, multiple quantities and discounted lines
+lines|Orders.CustomerId,OrderedAt,Status,Total OrderItems.OrderId,VariantId,Qty,UnitPrice,Discount|40 45|Single and multi-line baskets with different discount amounts
+refund|Refunds.PaymentId,Amount,RefundedAt Payments.Amount,Status|14 38|Credits against partially refunded tenders
+stock|Inventory.VariantId,OnHand,ReorderPoint|18 19|Zero units, remainder and reorder equality
+instant|AppEvents.OccurredAt,EventType,CustomerId|21 22 23 42|Leap midnight, DST offset jump and repeated instants
+pref|Customers.Nickname Preferences.CustomerId,EmailOptIn,SmsOptIn|1|Opt-outs and customers without stored preference rows
+ratio|Inventory.OnHand,ReorderPoint|18 19|Zero observations and nonterminating ratios
+bytes|Customers.FullName,Nickname|8 12|Multibyte text and padded or long values round-tripped as bytes
+guid|Notes.Body,RecordedAt|-|Candidate generated identifiers and mixed textual forms
+variant|RawRecords.RawAmount,RawDate|50 51|Mixed textual and typed counterparts
+raw|RawRecords.BatchId,ExternalId,RawDate,RawAmount,RawCustomer,RawStatus Batches.SourceName,ImportedAt|49 50 51 52 53 54 55 56|Duplicated external keys and malformed dates, amounts and labels
+parcel|Shipments.ShippedAt,PromisedAt,DeliveredAt|24|Delivered before and after promise, plus missing completion
+numbers|Refunds.Amount,RefundedAt|14|Signed credits with cents, plus typed zero, midpoint and range endpoints
+angle|Orders.OrderedAt|25|Month positions mapped to angles with axis and quadrant boundaries
+mask|Inventory.OnHand,ReorderPoint|18 19|Integer masks derived from stock with zero and high bits
+events|AppEvents.CustomerId,OccurredAt,EventType,Payload|13 17 21 22 23 42|Duplicate heartbeats, absent members and an all-NULL customer group
+rates|ExchangeRates.CurrencyId,EffectiveOn,UnitsPerUSD|-|Stable base rates versus changing monthly rates
+reconcile|RawRecords.RawCustomer,ExternalId Customers.FullName|49 52 53|Duplicate imports, orphan keys and customers without imports
+grid|Categories.Label Warehouses.Label|31 32|Unused categories paired with empty warehouses
+staff|Employees.ManagerId,HiredOn,LeftOn,DepartmentId Departments.Label|33 34|A root, deep reports and staff with end dates
+prices|Orders.OrderedAt OrderItems.OrderId,VariantId Variants.ProductId PriceHistory.ProductId,EffectiveOn,UnitPrice|47|Transactions on opposite sides of an effective date
+fx|Orders.CustomerId,OrderedAt,Total Customers.MarketId Markets.CurrencyId Currencies.Code ExchangeRates.CurrencyId,EffectiveOn,UnitsPerUSD|25|Market-specific month rates including year boundaries
+supply|Suppliers.LeadDays SupplierProducts.SupplierId,ProductId,UnitCost Products.Label|39|Products with multiple suppliers and shared suppliers
+bill|Orders.Total,OrderedAt,Status OrderItems.OrderId,Qty,UnitPrice,Discount Payments.OrderId,MethodId,Amount,Status PaymentMethods.Label Refunds.PaymentId,Amount Invoices.OrderId,Amount|36 38|Multiple lines and tenders on one header, plus missing refunds
+setsmap|Orders.CustomerId,Status,OrderedAt|40 41|Overlapping and disjoint buyer populations from different periods
+mov|Inventory.OnHand,VariantId Movements.InventoryId,PostedAt,QtyDelta,Reason|19|Opening balances, inbound units and consolidated outbound units
+wide|Orders.Status,OrderedAt,Total|25|Absent status categories and explicitly missing measure cells
+attr|Variants.ProductId AttributeValues.VariantId,AttributeId,OptionValue Attributes.Label|-|SKUs with and without optional additional attributes
+notes|Notes.Body,RecordedAt|-|A disposable note, omitted defaults, duplicate text and missing body
+xml|AuditLogs.ActorId,RecordedAt,Entity,Detail|-|A change attribute and a missing path
+geo|Markets.City,Country,ZoneName|-|Different cities, coincident points and a coordinate reference mismatch
+vectors|Products.Label,CategoryId|30|Identical vectors, orthogonal vectors and different dimensions
+meta|Orders.CustomerId,OrderedAt,Total|-|A visible order object, its owning schema and a deliberately absent metadata target
+idx|Orders.CustomerId,OrderedAt,Status,Total|41 45 48|Hot customers versus sparse customers with narrow and broad date ranges
+tickets|Tickets.AgentId,OpenedAt,ClosedAt|-|Open tickets with no closure and resolved tickets
+segment|Customers.JoinedAt SegmentHistory.CustomerId,SegmentId,ValidFrom Segments.Label|46|First membership, changed membership and unchanged profiles
+orphan|RawRecords.RawCustomer,RawStatus Customers.Email|52 53 56|Unparseable keys, unknown customer numbers and valid links
+campaign|Campaigns.Budget,StartsOn,EndsOn Interactions.CampaignId,CustomerId,EventType,OccurredAt|-|Repeated contacts, clicks and conversions with uneven activity
+fulfil|Orders.OrderedAt,Status Shipments.OrderId,ProviderId,PromisedAt,ShippedAt,DeliveredAt Providers.Label|24 37|Orders awaiting dispatch, late deliveries and partial fulfillment
+charges|Payments.OrderId,Amount,Status PaymentTransactions.PaymentId,EventType,Amount,OccurredAt|36|Failed and captured attempts with authorization events
+coupon|Campaigns.Budget Coupons.CampaignId,PercentOff,ExpiresOn Redemptions.CouponId,OrderId,Saved Orders.Total,OrderedAt OrderItems.OrderId,Qty,UnitPrice,Discount|26 29|Unredeemed orders, future validity and line rounding
+returns|Returns.OrderId,ReceivedAt ReturnItems.ReturnId,OrderItemId,Qty,Credit OrderItems.OrderId,Qty Refunds.ReturnId,Amount|38|Partial credits and different purchased versus returned quantities
+cost|OrderItems.VariantId,Qty,UnitPrice,Discount Variants.ProductId SupplierProducts.ProductId,UnitCost|39|Alternate quoted suppliers for a sold SKU
+cart|Carts.CustomerId,CreatedAt,ConvertedOrderId CartItems.CartId,Qty Orders.OrderedAt|-|Unconverted and converted carts at an observation cutoff
+reward|LoyaltyAccounts.CustomerId LoyaltyTransactions.AccountId,OrderId,Points,PostedAt|-|Points earned and accounts with no redemption history
+sub|Subscriptions.CustomerId,PlanId,StartedAt,EndedAt Plans.MonthlyFee SubscriptionHistory.SubscriptionId,ChangedAt,Status|44|Free and paid plans with active and terminated contracts
+ship|Orders.Status OrderItems.OrderId,Qty Shipments.OrderId ShipmentItems.ShipmentId,OrderItemId,Qty|37|Implicit full shipments versus explicit partial quantities
+po|Suppliers.LeadDays PurchaseOrders.SupplierId,OrderedOn,DueOn,ReceivedOn PurchaseOrderItems.PurchaseOrderId,Qty|-|Early and late supplier deliveries with unequal lead times
+ticket|Tickets.AgentId,OpenedAt,ClosedAt Messages.TicketId,SentAt,FromAgent|-|Open cases with missing agent responses
+fraud|Payments.Status,Amount FraudAlerts.PaymentId,Score,ReviewedBy|-|Flagged and unflagged payments without confirmed labels
+attendance|Employees.HiredOn,LeftOn Attendance.EmployeeId,WorkDate,MinutesWorked|-|Sampled shifts, zero minutes and missing days
+lifetime|Customers.JoinedAt Orders.CustomerId,OrderedAt,Total Payments.OrderId,Status,Amount Refunds.PaymentId,Amount,RefundedAt|28 36 38 43|Cohorts with incomplete follow-up and delayed credits
+addresses|Customers.JoinedAt Addresses.CustomerId,IsPrimary,PostalCode|35|Primary and secondary addresses for one buyer
+times|AppEvents.CustomerId,OccurredAt Orders.CustomerId,OrderedAt|21 22 23 27|Offset milliseconds compared with UTC second precision
+brand|Brands.Label Products.BrandId,CategoryId Variants.ProductId OrderItems.VariantId,Qty,UnitPrice,Discount|30|Brand mix with unsold products and multiple variants
+history|Orders.OrderedAt,Status StatusHistory.OrderId,ChangedAt,Status Cancellations.OrderId,CancelledAt,Reason|-|Sampled status changes and orders with no cancellation
+track|Shipments.ShippedAt,PromisedAt,DeliveredAt TrackingEvents.ShipmentId,ScannedAt,EventType|24|Missing scans and incomplete shipments
+reviews|Reviews.OrderItemId,Rating,Body,SubmittedAt OrderItems.OrderId,UnitPrice,Qty|-|Optional review text and repeated ratings at distinct prices
+customeractivity|Customers.JoinedAt CustomerEvents.CustomerId,OccurredAt,EventType|-|Sampled registrations and checkout events with long gaps

@@ -1,0 +1,8 @@
+# Phase 2 checkpoint log
+
+- Started from clean Phase 1 commit c30df7e. Read completion report, dictionary, Graphviz source, edge manifest, validation and incident evidence. Reused the existing model and metadata checks. No deployment changes or generation.
+- Gate passed on SQLEXPRESS02. Read-only catalog and permission probes plus python -m pytest -q tests/test_regression.py returned 80 passes in 27.47s. No SQLEXPRESS03 connection. Evidence in phase2_validation.md.
+- Checked Microsoft Learn feature matrix and local function binding. Next build the curriculum and validate counts, dependencies and coverage. No question content or evaluator.
+- Curated scripts/topics.txt, mapping.txt and readiness.txt. Compiled initial curriculum with scripts/curriculum.py. Added explicit gates for absent functions and edition restrictions, fixture requirements and lab isolation. Next verify the serialized manifests and generate summaries.
+- Finished the mapping review across 62 tables and 56 edge references. scripts/curriculum.py compiled the manifests. scripts/describe_curriculum.py ran scripts/check_curriculum.py and produced learning_sequence.md, curriculum_summary.md and phase2_final_report.md. Both clean generation runs agreed by SHA-256.
+- Added curriculum/question_generation_rules.md and narrowly scoped CSV exceptions in both ignore files. python audit.py checked file and history hygiene. All deliverables are local. No publication or database changes. Resume with reports/phase2_final_report.md, the generation contract and the first unreleased assessment ID. No question content is in scope yet.

@@ -1,0 +1,59 @@
+ready|full|Baseline|Existing records, metadata and typed scalar inputs
+write|full|Practice|Rollback-bounded note mutations or isolated disposable rows, verify state before and after
+session|lab|Practice|Separate connection with known initial options and cleanup on disconnect
+ddl|lab|Lab|Disposable sandbox objects with one valid and one rejected operation, then remove objects
+instance|lab|Isolated|Independent disposable SQL Server instance, private files and explicit authorization for administrative operations
+isodb|lab|Isolated|Two coordinated test sessions on an independent database with the designated isolation option
+multi|lab|Lab|Two test connections, bounded lock waits, conflicting and nonconflicting schedules, explicit cleanup
+index|lab|Lab|Scratch copy of representative rows with contrasting access paths, before and after measurements
+partition|lab|Lab|Disposable aligned tables, dedicated partition function and scheme, empty and populated ranges
+trace|lab|Isolated|Authorized isolated monitoring workload and redacted diagnostics with a defined observation interval
+qs|lab|Practice|Writable Query Store, repeated parameter distributions and a reversible isolated test query
+work|partial|Practice|Repeatable workload, controlled parameter skew and resource budget, no guaranteed plan operator
+security|lab|Lab|Disposable schema and two non-login principals with deliberately unequal grants, no real identities
+history|lab|Lab|Scratch dimension and history copy with adjacent versions, corrections and open intervals
+pipeline|lab|Lab|Isolated raw and target copies with deterministic replay, rejected rows and interrupted batch
+file|lab|Isolated|Authorized local synthetic file and restricted disposable import or export path
+client|lab|Isolated|Isolated client harness and disposable database with synthetic data only
+memory|lab|Isolated|Dedicated memory-optimized filegroup and tightly bounded memory allocation
+ledger|lab|Isolated|Disposable ledger database with independent test digest retention
+tracking|lab|Isolated|Independent database with change retention and synchronized test clients
+filestream|lab|Isolated|FILESTREAM-enabled disposable instance with private synthetic files
+assembly|fixture|Lab|Read-only metadata for a trusted test assembly or supplied catalog snapshot
+graph|lab|Lab|Disposable graph nodes, directed edges, alternative routes and isolated vertices
+tree|lab|Lab|Scratch hierarchyid tree with two siblings and one movable subtree
+xmlLab|lab|Lab|Scratch XML column with typed and untyped versions and repeated elements
+jsonlab|lab|Lab|Dedicated 17.x lab with native documents and confirmed JSON index capability before use
+fuzzy|unavailable|External|Current build returns error 195 for fuzzy functions. Recheck a supported build and preview policy
+edition|unavailable|External|Express edition restriction. Require a separate edition supporting the named capability
+preview|unavailable|External|Preview features disabled. Require separate compatible preview-enabled sandbox
+fts|fixture|Isolated|Full-text component absent here. Require a separately provisioned test catalog and token corpus
+external|fixture|Isolated|Edition-compatible external reader and local synthetic file set, preflight connector availability
+volume|partial|Baseline|Synthetic boundary metadata or controlled scale test beyond the current integer count range
+cycle|fixture|Lab|Disconnected hierarchy with cycle and depth-limit controls outside the protected staff tree
+model|fixture|Lab|Controlled overlapping candidate keys with a non-key determinant
+tokens|fixture|Lab|Delimited values with repeated, empty, leading and trailing tokens
+json|fixture|Lab|Native and text JSON copies with nested arrays, null members and path mismatches
+xml|fixture|Lab|Repeated XML siblings and namespace variants absent from the audit sample
+spatial|fixture|Lab|Synthetic coordinates, polygons, shared boundaries and mixed reference systems
+vector|fixture|Lab|Deterministic fixed-dimension synthetic embeddings with known nearest pairs
+pairs|partial|Lab|Adjudicated match and nonmatch labels for similar synthetic customers
+weight|fixture|Lab|Time-bounded bridge weights including incomplete and invalid allocations
+snap|partial|Lab|Regular stock snapshots including missing dates and no-change days
+cost|partial|Lab|Historical realized unit and fulfillment costs linked to sold lines
+budget|fixture|Lab|Monthly targets at a stated grain including zero targets
+experiment|fixture|Lab|Seeded randomized assignments, exposure timestamps, controls and post-assignment outcomes
+spend|partial|Lab|Realized campaign expenditure and an explicit allocation contract
+expiry|partial|Lab|Cart expiry policy and last interaction timestamps near the cutoff
+points|partial|Lab|Earn, spend, expiry and reversal records plus point valuation
+plans|partial|Lab|Upgrades, downgrades and reactivation events with historical pricing
+stocktime|partial|Lab|Timestamped stock reservations and releases between quarterly postings
+sla|partial|Lab|Priority, service calendar and response deadline policy
+labels|partial|Lab|Independently adjudicated positive, negative and unresolved payment outcomes
+schedule|partial|Lab|Expected rosters, holidays and authorized absences
+recommend|partial|Lab|Chronological holdout, eligible product set and evaluation horizon
+privacy|fixture|Lab|Synthetic small and complementary cells with a disclosure threshold
+newbuild|unavailable|External|Local binding failed with error 195. Require a verified supporting SQL Server build before release
+policy|fixture|Lab|Fictional policy metadata snapshot only, no real logins or credentials
+type|fixture|Lab|A typed scratch column with contrasting values and an explicit conversion failure
+shape|fixture|Lab|Small wide measure matrix with missing cells and asymmetric column pairs
