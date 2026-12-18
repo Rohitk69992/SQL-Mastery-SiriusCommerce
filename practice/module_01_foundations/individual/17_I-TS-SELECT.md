@@ -8,65 +8,67 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · Write one query per grid request. Each printed digit is supplied as an atomic numeric input. No stored data, calculations or custom headings are required. For observation-only items, report the evidence in words.
+
 ## Basic
 
 ### I-TS-SELECT-B01 · Basic
 
-**Task** The grid contains one cell showing an order reference. Report the number of rows, the number of columns and the number of displayed values.
+**Task** A service probe accepts one row with a single numeric cell containing 1.
 
 ### I-TS-SELECT-B02 · Basic
 
-**Task** A report must display a fixed welcome message once, regardless of customer volume. Describe the smallest suitable result shape.
+**Task** A service has capacity for 8 sessions. Deliver that capacity in a single numeric cell and state the grid dimensions.
 
 ### I-TS-SELECT-B03 · Basic
 
-**Task** A clerk needs each product code on a separate line. Describe the result dimensions for a sample of three products with one code each.
+**Task** Two independent line checks belong side by side. Deliver one row with 1 on the left and 0 on the right.
 
 ### I-TS-SELECT-B04 · Basic
 
-**Task** Two values must appear beside each other on one summary line. Does a grid of two rows with a single field satisfy the contract?
+**Task** A report uses a three-position scale. Return a single row containing 2, 1 and 3 in display order.
 
 ## Intermediate
 
 ### I-TS-SELECT-I01 · Intermediate
 
-**Task** An approved result shows one customer per row with a name and an email. Explain whether adding a display field changes the number of customer observations.
+**Task** A warehouse scanner compares duplicate readings in separate slots. Deliver a row with 4 twice. Record how many columns the grid retains.
 
 ### I-TS-SELECT-I02 · Intermediate
 
-**Task** A task requires a heading and no data rows. Distinguish that grid from a grid with one row containing a missing value.
+**Task** The transport protocol lists a retry limit of 3 before an enable flag of 1, but the screen needs the flag first. Return one screen row.
 
 ### I-TS-SELECT-I03 · Intermediate
 
-**Task** A report displays a blank nickname next to a registration number. Does that row have one column or two? Explain what the blank alone cannot establish.
+**Task** The first and last control cells must agree. Return the single-row sequence 6, 0, 6 and record whether the middle cell is blank.
 
 ### I-TS-SELECT-I04 · Intermediate
 
-**Task** A read-only retrieval shows a different heading from the original catalog entry. Identify which artifact supplies evidence of the stored name.
+**Task** A form has two panels. The first shows 8 and 5, the second mirrors their order. Deliver one four-cell row in panel order.
 
 ## Advanced
 
 ### I-TS-SELECT-A01 · Advanced
 
-**Task** A ten-row sample contains only the word Active on every line. Contrast the displayed number of observations with the number of different visible values.
+**Task** A source card lists site 4, lane 2 and region 9. Supply one row in region, site, lane order. Append a copy of the lane as the receiving control. Identify the two positions that should agree.
 
 ### I-TS-SELECT-A02 · Advanced
 
-**Task** Two outputs have six populated cells each. One has three people with two attributes, the other two people with three attributes. Decide whether cell counts establish equivalent reports.
+**Task** Two one-cell reports contain 3 and 7. Produce a single comparison grid in reverse report order and describe why two separate grids would fail the contract.
 
 ### I-TS-SELECT-A03 · Advanced
 
-**Task** The status area reports success but the result panel is hidden. Does the message establish whether a single value or a multirow result was produced? Name the missing evidence.
+**Task** A receipt printer expects the numeric cells 1, 0 and 5 in one row. A prototype displays the single number 105. Deliver the corrected grid and state which dimension changed.
 
 ### I-TS-SELECT-A04 · Advanced
 
-**Task** A report shows customer names but no registration numbers. Can the analyst infer from repeated display names alone that a customer record was copied twice?
+**Task** An audit record contains flags 0 and 1 for open and closed. Show closed, open, closed, open across one row. Explain whether repeated flags create additional observations.
 
 ## Edge cases and logical traps
 
 ### I-TS-SELECT-E01 · Edge cases and logical traps
 
-**Task** An empty grid retains two headings. A downstream reader labels it a row containing two blanks. Correct the interpretation without assuming why the grid is empty.
+**Task** A monitor treats an empty grid as a failure. Its success row contains a numeric zero followed by a live flag of 1 and a final zero checksum. Explain how the receiver can distinguish a missing row from the zero cell.
 
 ### I-TS-SELECT-E02 · Edge cases and logical traps
 
@@ -74,7 +76,7 @@ For query tasks, submit a single read-only result. Unless specified, use every s
 
 ### I-TS-SELECT-E03 · Edge cases and logical traps
 
-**Task** An analyst changes a value in a local copy of a displayed result. Which observation would actually establish whether the original stored value had changed?
+**Task** A reader claims the repeated cells 7, 7 and 7 constitute three transactions. Reproduce the three adjacent cells in one row and explain what this display establishes about stored transactions.
 
 ### I-TS-SELECT-E04 · Edge cases and logical traps
 

@@ -8,170 +8,172 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · Page numbers and row positions start at one. Stop at the end of the snapshot. Never pad or wrap. Preserve the requested columns even when no records qualify.
+
 ## Basic
 
 ### I-TS-PAGE-B01 · Basic
 
-**Task** The promotion terms team needs a bounded report. Use marketing.Coupons. Return these fields in sequence — Id, PercentOff, CampaignId, Code. The review priority is PercentOff ascending, then Id descending. Provide page 1 at 4 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. Output — Id, PercentOff, CampaignId, Code. Priority — PercentOff ascending, then Id descending. Provide page 1 at 4 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B02 · Basic
 
-**Task** The compensation review team needs a bounded report. Use hr.SalaryHistory. Return these fields in sequence — Id, AnnualUSD, EffectiveOn, EmployeeId. The review priority is AnnualUSD descending, then Id ascending. Provide page 2 at 7 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Pay history — hr.SalaryHistory. Keep historical rates in scope after a revision. Output — Id, AnnualUSD, EffectiveOn, EmployeeId. Priority — AnnualUSD descending, then Id ascending. Provide page 2 at 7 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B03 · Basic
 
-**Task** The sourcing lead times team needs a bounded report. Use inventory.Suppliers. Return these fields in sequence — Id, MarketId, LeadDays, Label. The review priority is MarketId ascending, then Id ascending. Provide page 3 at 10 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Output — Id, MarketId, LeadDays, Label. Priority — MarketId ascending, then Id ascending. Provide page 3 at 10 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B04 · Basic
 
-**Task** The risk review team needs a bounded report. Use support.FraudAlerts. Return these fields in sequence — Id, Score, ReviewedBy, PaymentId. The review priority is Score descending, then Id descending. Provide page 4 at 12 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Output — Id, Score, ReviewedBy, PaymentId. Priority — Score descending, then Id descending. Provide page 4 at 12 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B05 · Basic
 
-**Task** The rewards accrual team needs a bounded report. Use core.LoyaltyTransactions. Return these fields in sequence — Id, Points, AccountId, OrderId. The review priority is Points ascending, then Id ascending. Provide page 1 at 25 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Reward postings — core.LoyaltyTransactions. Posted points measure activity before subsequent returns. Output — Id, Points, AccountId, OrderId. Priority — Points ascending, then Id ascending. Provide page 1 at 25 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B06 · Basic
 
-**Task** The application telemetry team needs a bounded report. Use analytics.AppEvents. Return these fields in sequence — Id, CustomerId, EventType, OccurredAt. The review priority is CustomerId descending (NULLs last), then Id ascending. Provide page 2 at 32 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Output — Id, CustomerId, EventType, OccurredAt. Priority — CustomerId descending (NULLs last), then Id ascending. Provide page 2 at 32 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B07 · Basic
 
-**Task** The regional credit coverage team needs a bounded report. Use core.Customers. Return these fields in sequence — Id, JoinedAt, MarketId, Nickname. The review priority is JoinedAt earliest first, then Id descending. Provide page 3 at 50 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Output — Id, JoinedAt, MarketId, Nickname. Priority — JoinedAt earliest first, then Id descending. Provide page 3 at 50 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B08 · Basic
 
-**Task** The support ownership team needs a bounded report. Use support.Tickets. Return these fields in sequence — Id, AgentId, ClosedAt, Subject. The review priority is AgentId descending (NULLs last), then Id ascending. Provide page 4 at 100 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Output — Id, AgentId, ClosedAt, Subject. Priority — AgentId descending (NULLs last), then Id ascending. Provide page 4 at 100 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B09 · Basic
 
-**Task** The membership lifecycle team needs a bounded report. Use sales.Subscriptions. Return these fields in sequence — Id, EndedAt, PlanId, CustomerId. The review priority is EndedAt earliest first (NULLs first), then Id ascending. Provide page 1 at 15 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Contract terms — sales.Subscriptions. Include contracts without an end date. Output — Id, EndedAt, PlanId, CustomerId. Priority — EndedAt earliest first (NULLs first), then Id ascending. Provide page 1 at 15 rows per page. The first page is numbered 1.
 
 ### I-TS-PAGE-B10 · Basic
 
-**Task** The source quality team needs a bounded report. Use staging.RawRecords. Return these fields in sequence — Id, RawStatus, RawCustomer, ExternalId. The review priority is RawStatus reverse database collation order (NULLs last), then Id descending. Provide page 2 at 20 rows per page. The first page is numbered 1. Do not wrap or pad a short page.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Output — Id, RawStatus, RawCustomer, ExternalId. Priority — RawStatus reverse database collation order (NULLs last), then Id descending. Provide page 2 at 20 rows per page. The first page is numbered 1.
 
 ## Intermediate
 
 ### I-TS-PAGE-I01 · Intermediate
 
-**Task** The returned merchandise team needs a bounded report. Use sales.Returns. Return these fields in sequence — Id, ReceivedAt, Reason, OrderId. The review priority is ReceivedAt earliest first, then Reason reverse database collation order, then Id ascending. The previous transfer ended after 31 rows. Supply the next 4 records with no overlap. Do not wrap or pad a short page.
+**Task** Return intake — sales.Returns. Use return headers independent of refund amount. Output — Id, ReceivedAt, Reason, OrderId. Priority — ReceivedAt earliest first, then Reason reverse database collation order, then Id ascending. Archive rows 32 through 35, inclusive.
 
 ### I-TS-PAGE-I02 · Intermediate
 
-**Task** The basket composition team needs a bounded report. Use sales.CartItems. Return these fields in sequence — Id, VariantId, Qty, CartId. The review priority is VariantId descending, then Qty ascending, then Id ascending. The previous transfer ended after 34 rows. Supply the next 7 records with no overlap. Do not wrap or pad a short page.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Output — Id, VariantId, Qty, CartId. Priority — VariantId descending, then Qty ascending, then Id ascending. The previous delivery ended at position 34. Resume there without overlap and stop before position 42.
 
 ### I-TS-PAGE-I03 · Intermediate
 
-**Task** The payment acceptance team needs a bounded report. Use finance.Payments. Return these fields in sequence — Id, AttemptedAt, MethodId, Amount. The review priority is AttemptedAt earliest first, then MethodId descending, then Id descending. The previous transfer ended after 37 rows. Supply the next 10 records with no overlap. Do not wrap or pad a short page.
+**Task** Tender attempts — finance.Payments. Retain failed attempts alongside captures. Output — Id, AttemptedAt, MethodId, Amount. Priority — AttemptedAt earliest first, then MethodId descending, then Id descending. After 37 accepted entries, send at most 10 more.
 
 ### I-TS-PAGE-I04 · Intermediate
 
-**Task** The stock changes team needs a bounded report. Use inventory.Movements. Return these fields in sequence — Id, PostedAt, Reason, InventoryId. The review priority is PostedAt latest first, then Reason forward database collation order, then Id ascending. The previous transfer ended after 40 rows. Supply the next 12 records with no overlap. Do not wrap or pad a short page.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Output — Id, PostedAt, Reason, InventoryId. Priority — PostedAt latest first, then Reason forward database collation order, then Id ascending. Two exports share a boundary. The first owns positions 1 through 40. Supply the remainder through 52.
 
 ### I-TS-PAGE-I05 · Intermediate
 
-**Task** The service correspondence team needs a bounded report. Use support.Messages. Return these fields in sequence — Id, TicketId, FromAgent, SentAt. The review priority is TicketId ascending, then FromAgent descending, then Id ascending. The previous transfer ended after 43 rows. Supply the next 25 records with no overlap. Do not wrap or pad a short page.
+**Task** Service transcript — support.Messages. A ticket may contribute multiple replies. Output — Id, TicketId, FromAgent, SentAt. Priority — TicketId ascending, then FromAgent descending, then Id ascending. Archive rows 44 through 68, inclusive.
 
 ### I-TS-PAGE-I06 · Intermediate
 
-**Task** The category hierarchy team needs a bounded report. Use catalog.Categories. Return these fields in sequence — Id, ParentId, Label. The review priority is ParentId descending (NULLs last), then Label forward database collation order, then Id descending. The previous transfer ended after 46 rows. Supply the next 32 records with no overlap. Do not wrap or pad a short page.
+**Task** Category tree — catalog.Categories. Include top-level nodes. Output — Id, ParentId, Label. Priority — ParentId descending (NULLs last), then Label forward database collation order, then Id descending. The previous delivery ended at position 46. Resume there without overlap and stop before position 79.
 
 ### I-TS-PAGE-I07 · Intermediate
 
-**Task** The segment migration team needs a bounded report. Use core.SegmentHistory. Return these fields in sequence — Id, ValidFrom, SegmentId, CustomerId. The review priority is ValidFrom earliest first, then SegmentId descending, then Id ascending. The previous transfer ended after 49 rows. Supply the next 50 records with no overlap. Do not wrap or pad a short page.
+**Task** Membership archive — core.SegmentHistory. Include previous assignments as well as recent ones. Output — Id, ValidFrom, SegmentId, CustomerId. Priority — ValidFrom earliest first, then SegmentId descending, then Id ascending. After 49 accepted entries, send at most 50 more.
 
 ### I-TS-PAGE-I08 · Intermediate
 
-**Task** The invoice issue audit team needs a bounded report. Use finance.Invoices. Return these fields in sequence — Id, Amount, IssuedAt, OrderId. The review priority is Amount descending, then IssuedAt earliest first, then Id ascending. The previous transfer ended after 52 rows. Supply the next 100 records with no overlap. Do not wrap or pad a short page.
+**Task** Issued bills — finance.Invoices. Invoice value belongs to the bill irrespective of the number of payments. Output — Id, Amount, IssuedAt, OrderId. Priority — Amount descending, then IssuedAt earliest first, then Id ascending. Two exports share a boundary. The first owns positions 1 through 52. Supply the remainder through 152.
 
 ### I-TS-PAGE-I09 · Intermediate
 
-**Task** The shift attendance patterns team needs a bounded report. Use hr.Attendance. Return these fields in sequence — Id, EmployeeId, MinutesWorked, WorkDate. The review priority is EmployeeId ascending, then MinutesWorked descending, then Id descending. The previous transfer ended after 55 rows. Supply the next 15 records with no overlap. Do not wrap or pad a short page.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Output — Id, EmployeeId, MinutesWorked, WorkDate. Priority — EmployeeId ascending, then MinutesWorked descending, then Id descending. Archive rows 56 through 70, inclusive.
 
 ### I-TS-PAGE-I10 · Intermediate
 
-**Task** The product feedback team needs a bounded report. Use catalog.Reviews. Return these fields in sequence — Id, SubmittedAt, Rating, OrderItemId. The review priority is SubmittedAt latest first, then Rating ascending, then Id ascending. The previous transfer ended after 58 rows. Supply the next 20 records with no overlap. Do not wrap or pad a short page.
+**Task** Feedback — catalog.Reviews. A score remains a review even without a comment. Output — Id, SubmittedAt, Rating, OrderItemId. Priority — SubmittedAt latest first, then Rating ascending, then Id ascending. The previous delivery ended at position 58. Resume there without overlap and stop before position 79.
 
 ## Advanced
 
 ### I-TS-PAGE-A01 · Advanced
 
-**Task** The processor audit team needs a bounded report. Use finance.PaymentTransactions. Return these fields in sequence — Id, OccurredAt, EventType, PaymentId. The review priority is OccurredAt earliest first, then Id ascending. An earlier run retained exactly 15373 rows. Resume at position 15374 and stop at position 15377, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Output — Id, OccurredAt, EventType, PaymentId. Priority — OccurredAt earliest first, then Id ascending. Archive rows 15,374 through 15,377, inclusive. Explain how the receiver should handle equal OccurredAt values across the boundary.
 
 ### I-TS-PAGE-A02 · Advanced
 
-**Task** The checkout cancellations team needs a bounded report. Use sales.Cancellations. Return these fields in sequence — Id, CancelledAt, Reason, OrderId. The review priority is CancelledAt latest first, then Id descending. An earlier run retained exactly 7651 rows. Resume at position 7652 and stop at position 7658, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Withdrawals — sales.Cancellations. Each observation is a recorded cancellation. Output — Id, CancelledAt, Reason, OrderId. Priority — CancelledAt latest first, then Id descending. The previous delivery ended at position 7,651. Resume there without overlap and stop before position 7,659. Identify the first position belonging to the next full delivery.
 
 ### I-TS-PAGE-A03 · Advanced
 
-**Task** The procurement quotes team needs a bounded report. Use inventory.SupplierProducts. Return these fields in sequence — Id, SupplierId, UnitCost, ProductId. The review priority is SupplierId ascending, then Id ascending. An earlier run retained exactly 81 rows. Resume at position 82 and stop at position 91, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Supply offers — inventory.SupplierProducts. A product can have competing quotes. Output — Id, SupplierId, UnitCost, ProductId. Priority — SupplierId ascending, then Id ascending. After 81 accepted entries, send at most 10 more. Can a tie require extending this page? Justify the decision.
 
 ### I-TS-PAGE-A04 · Advanced
 
-**Task** The buyer lifecycle register team needs a bounded report. Use sales.Orders. Return these fields in sequence — Id, OrderedAt, CustomerId, Total. The review priority is OrderedAt earliest first, then Id descending. An earlier run retained exactly 12738 rows. Resume at position 12739 and stop at position 12750, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Checkout audit — sales.Orders. A checkout is recorded even if it never becomes a captured payment. Output — Id, OrderedAt, CustomerId, Total. Priority — OrderedAt earliest first, then Id descending. Two exports share a boundary. The first owns positions 1 through 12,738. Supply the remainder through 12,750. State which comparison keeps consecutive pages reproducible.
 
 ### I-TS-PAGE-A05 · Advanced
 
-**Task** The carrier service review team needs a bounded report. Use logistics.Shipments. Return these fields in sequence — Id, ShippedAt, ProviderId, PromisedAt. The review priority is ShippedAt earliest first, then Id ascending. An earlier run retained exactly 3836 rows. Resume at position 3837 and stop at position 3861, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Output — Id, ShippedAt, ProviderId, PromisedAt. Priority — ShippedAt earliest first, then Id ascending. Archive rows 3,837 through 3,861, inclusive. Explain the risk of resuming on the first priority value alone.
 
 ### I-TS-PAGE-A06 · Advanced
 
-**Task** The inbound scheduling team needs a bounded report. Use inventory.PurchaseOrders. Return these fields in sequence — Id, DueOn, WarehouseId, SupplierId. The review priority is DueOn earliest first, then Id descending. An earlier run retained exactly 1273 rows. Resume at position 1274 and stop at position 1305, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Output — Id, DueOn, WarehouseId, SupplierId. Priority — DueOn earliest first, then Id descending. The previous delivery ended at position 1,273. Resume there without overlap and stop before position 1,306. Explain how the receiver should handle equal DueOn values across the boundary.
 
 ### I-TS-PAGE-A07 · Advanced
 
-**Task** The delivery coverage team needs a bounded report. Use core.Addresses. Return these fields in sequence — Id, MarketId, IsPrimary, CustomerId. The review priority is MarketId descending, then Id ascending. An earlier run retained exactly 36023 rows. Resume at position 36024 and stop at position 36073, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Address register — core.Addresses. Buyers can supply multiple destinations. Output — Id, MarketId, IsPrimary, CustomerId. Priority — MarketId descending, then Id ascending. After 36,023 accepted entries, send at most 50 more. Identify the first position belonging to the next full delivery.
 
 ### I-TS-PAGE-A08 · Advanced
 
-**Task** The assortment options team needs a bounded report. Use catalog.AttributeValues. Return these fields in sequence — Id, VariantId, AttributeId, OptionValue. The review priority is VariantId ascending, then Id descending. An earlier run retained exactly 4 rows. Resume at position 5 and stop at position 104, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Variant properties — catalog.AttributeValues. An option belongs to a particular variant and attribute. Output — Id, VariantId, AttributeId, OptionValue. Priority — VariantId ascending, then Id descending. Two exports share a boundary. The first owns positions 1 through 4. Supply the remainder through 104. Can a tie require extending this page? Justify the decision.
 
 ### I-TS-PAGE-A09 · Advanced
 
-**Task** The exchange rate coverage team needs a bounded report. Use finance.ExchangeRates. Return these fields in sequence — Id, CurrencyId, EffectiveOn, UnitsPerUSD. The review priority is CurrencyId descending, then Id ascending. An earlier run retained exactly 1 rows. Resume at position 2 and stop at position 16, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. Output — Id, CurrencyId, EffectiveOn, UnitsPerUSD. Priority — CurrencyId descending, then Id ascending. Archive rows 2 through 16, inclusive. State which comparison keeps consecutive pages reproducible.
 
 ### I-TS-PAGE-A10 · Advanced
 
-**Task** The basket pricing behavior team needs a bounded report. Use sales.OrderItems. Return these fields in sequence — Id, VariantId, Qty, UnitPrice. The review priority is VariantId ascending, then Id descending. An earlier run retained exactly 582 rows. Resume at position 583 and stop at position 602, inclusive. Split equal first-priority groups when necessary. Do not wrap or pad a short page.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. Output — Id, VariantId, Qty, UnitPrice. Priority — VariantId ascending, then Id descending. The previous delivery ended at position 582. Resume there without overlap and stop before position 603. Explain the risk of resuming on the first priority value alone.
 
 ## Edge cases and logical traps
 
 ### I-TS-PAGE-E01 · Edge cases and logical traps
 
-**Task** The site replenishment policy team needs a bounded report. Use inventory.Inventory. Return these fields in sequence — Id, OnHand, WarehouseId, VariantId. The review priority is OnHand ascending, then WarehouseId descending, then Id descending. The requested slice starts after 24,000 records and has capacity 4. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Output — Id, OnHand, WarehouseId, VariantId. Priority — OnHand ascending, then WarehouseId descending, then Id descending. After 24,000 records, allow 4 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E02 · Edge cases and logical traps
 
-**Task** The checkout conversion team needs a bounded report. Use sales.Carts. Return these fields in sequence — Id, CreatedAt, CustomerId, ConvertedOrderId. The review priority is CreatedAt latest first, then CustomerId ascending, then Id ascending. The requested slice starts after 9,676 records and has capacity 7. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Output — Id, CreatedAt, CustomerId, ConvertedOrderId. Priority — CreatedAt latest first, then CustomerId ascending, then Id ascending. After 9,676 records, allow 7 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E03 · Edge cases and logical traps
 
-**Task** The market localization team needs a bounded report. Use core.Markets. Return these fields in sequence — Id, ZoneName, CurrencyId, Country. The review priority is ZoneName forward database collation order, then CurrencyId descending, then Id ascending. The requested slice starts after 1 records and has capacity 10. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Market coverage — core.Markets. Use registered markets irrespective of customer counts. Output — Id, ZoneName, CurrencyId, Country. Priority — ZoneName forward database collation order, then CurrencyId descending, then Id ascending. After 1 records, allow 10 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E04 · Edge cases and logical traps
 
-**Task** The campaign participation team needs a bounded report. Use marketing.Interactions. Return these fields in sequence — Id, OccurredAt, EventType, CustomerId. The review priority is OccurredAt latest first, then EventType forward database collation order, then Id descending. The requested slice starts after 500,001 records and has capacity 12. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Campaign response — marketing.Interactions. Repeated contact with the same buyer is in scope. Output — Id, OccurredAt, EventType, CustomerId. Priority — OccurredAt latest first, then EventType forward database collation order, then Id descending. After 500,001 records, allow 12 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E05 · Edge cases and logical traps
 
-**Task** The order milestones team needs a bounded report. Use sales.StatusHistory. Return these fields in sequence — Id, ChangedAt, Status, OrderId. The review priority is ChangedAt earliest first, then Status reverse database collation order, then Id ascending. The requested slice starts after 0 records and has capacity 25. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Checkout milestones — sales.StatusHistory. Historical transitions remain in scope after a later change. Output — Id, ChangedAt, Status, OrderId. Priority — ChangedAt earliest first, then Status reverse database collation order, then Id ascending. After 0 records, allow 25 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E06 · Edge cases and logical traps
 
-**Task** The staff reporting structure team needs a bounded report. Use hr.Employees. Return these fields in sequence — Id, DepartmentId, ManagerId, LeftOn. The review priority is DepartmentId descending, then ManagerId ascending (NULLs first), then Id ascending. The requested slice starts after 4,968 records and has capacity 32. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Output — Id, DepartmentId, ManagerId, LeftOn. Priority — DepartmentId descending, then ManagerId ascending (NULLs first), then Id ascending. After 4,968 records, allow 32 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E07 · Edge cases and logical traps
 
-**Task** The merchandise classification team needs a bounded report. Use catalog.Products. Return these fields in sequence — Id, CategoryId, BrandId, Label. The review priority is CategoryId ascending, then BrandId descending, then Id descending. The requested slice starts after 19,998 records and has capacity 50. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Output — Id, CategoryId, BrandId, Label. Priority — CategoryId ascending, then BrandId descending, then Id descending. After 19,998 records, allow 50 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E08 · Edge cases and logical traps
 
-**Task** The marketing investment team needs a bounded report. Use marketing.Campaigns. Return these fields in sequence — Id, StartsOn, EndsOn, Label. The review priority is StartsOn latest first, then EndsOn earliest first, then Id ascending. The requested slice starts after 130 records and has capacity 100. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Campaign calendar — marketing.Campaigns. A campaign may exist without an interaction. Output — Id, StartsOn, EndsOn, Label. Priority — StartsOn latest first, then EndsOn earliest first, then Id ascending. After 130 records, allow 100 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E09 · Edge cases and logical traps
 
-**Task** The catalog repricing team needs a bounded report. Use catalog.PriceHistory. Return these fields in sequence — Id, UnitPrice, EffectiveOn, ProductId. The review priority is UnitPrice ascending, then EffectiveOn latest first, then Id ascending. The requested slice starts after 39,997 records and has capacity 15. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Output — Id, UnitPrice, EffectiveOn, ProductId. Priority — UnitPrice ascending, then EffectiveOn latest first, then Id ascending. After 39,997 records, allow 15 places. Report the number actually filled and distinguish exhaustion from a missing result.
 
 ### I-TS-PAGE-E10 · Edge cases and logical traps
 
-**Task** The parcel tracking team needs a bounded report. Use logistics.TrackingEvents. Return these fields in sequence — Id, ScannedAt, EventType, ShipmentId. The review priority is ScannedAt latest first, then EventType forward database collation order, then Id descending. The requested slice starts after 15,981 records and has capacity 20. If it starts past the end, return the empty result with the requested headings. Do not wrap or pad a short page.
+**Task** Carrier scans — logistics.TrackingEvents. Use individual scans regardless of parcel count. Output — Id, ScannedAt, EventType, ShipmentId. Priority — ScannedAt latest first, then EventType forward database collation order, then Id descending. After 15,981 records, allow 20 places. Report the number actually filled and distinguish exhaustion from a missing result.

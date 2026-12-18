@@ -8,106 +8,108 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · A cutoff group consists of all rows equal on the listed priority. Preserve the group even when it exceeds the nominal capacity. Peer order is free.
+
 ## Basic
 
 ### I-TS-WITHTIES-B01 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for basket composition. Use sales.CartItems. Return these fields in sequence — Id, VariantId, Qty, CartId. The review priority is VariantId ascending. The nominal shortlist contains 50 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Output — Id, VariantId, Qty, CartId. Priority — VariantId ascending. Cover position 50 and all preceding records. Keep the entire cutoff group.
 
 ### I-TS-WITHTIES-B02 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for promotion terms. Use marketing.Coupons. Return these fields in sequence — Id, PercentOff, CampaignId, Code. The review priority is PercentOff ascending. The award line is at one-based position 14. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. Output — Id, PercentOff, CampaignId, Code. Priority — PercentOff ascending. Cover position 14 and all preceding records. Keep the entire cutoff group.
 
 ### I-TS-WITHTIES-B03 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for basket pricing behavior. Use sales.OrderItems. Return these fields in sequence — Id, UnitPrice, Qty, VariantId. The review priority is UnitPrice ascending. The first 133 places define the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. Output — Id, UnitPrice, Qty, VariantId. Priority — UnitPrice ascending. Cover position 133 and all preceding records. Keep the entire cutoff group.
 
 ### I-TS-WITHTIES-B04 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for shift attendance patterns. Use hr.Attendance. Return these fields in sequence — Id, EmployeeId, MinutesWorked, WorkDate. The review priority is EmployeeId ascending. The initial capacity is 34, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Output — Id, EmployeeId, MinutesWorked, WorkDate. Priority — EmployeeId ascending. Cover position 34 and all preceding records. Keep the entire cutoff group.
 
 ### I-TS-WITHTIES-B05 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for support ownership. Use support.Tickets. Return these fields in sequence — Id, ClosedAt, AgentId, Subject. The review priority is ClosedAt earliest first (NULLs first). The nominal shortlist contains 1 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Output — Id, ClosedAt, AgentId, Subject. Priority — ClosedAt earliest first (NULLs first). Cover position 1 and all preceding records. Keep the entire cutoff group.
 
 ### I-TS-WITHTIES-B06 · Basic
 
-**Task** Equality at the cutoff takes precedence over capacity for merchandise classification. Use catalog.Products. Return these fields in sequence — Id, CategoryId, BrandId, Label. The review priority is CategoryId ascending. The award line is at one-based position 2. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Output — Id, CategoryId, BrandId, Label. Priority — CategoryId ascending. Cover position 2 and all preceding records. Keep the entire cutoff group.
 
 ## Intermediate
 
 ### I-TS-WITHTIES-I01 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for inbound scheduling. Use inventory.PurchaseOrders. Return these fields in sequence — Id, DueOn, WarehouseId, SupplierId. The review priority is DueOn earliest first. The first 1,923 places define the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Output — Id, DueOn, WarehouseId, SupplierId. Priority — DueOn earliest first. Cover position 1,923 and all preceding records. Keep the entire cutoff group. Would an additional comparison on Id change eligibility here? Explain.
 
 ### I-TS-WITHTIES-I02 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for service correspondence. Use support.Messages. Return these fields in sequence — Id, Body, FromAgent, TicketId. The review priority is Body reverse database collation order. The initial capacity is 4, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Service transcript — support.Messages. A ticket may contribute multiple replies. Output — Id, Body, FromAgent, TicketId. Priority — Body reverse database collation order. Cover position 4 and all preceding records. Keep the entire cutoff group. Report the last admitted Body and whether it appears more than once in the result.
 
 ### I-TS-WITHTIES-I03 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for risk review. Use support.FraudAlerts. Return these fields in sequence — Id, Score, ReviewedBy, PaymentId. The review priority is Score ascending. The nominal shortlist contains 3,000 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Output — Id, Score, ReviewedBy, PaymentId. Priority — Score ascending. Cover position 3,000 and all preceding records. Keep the entire cutoff group. Give the number of places required beyond the nominal capacity, using the grid as evidence.
 
 ### I-TS-WITHTIES-I04 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for market localization. Use core.Markets. Return these fields in sequence — Id, ZoneName, CurrencyId, Country. The review priority is ZoneName forward database collation order. The award line is at one-based position 1. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted.
+**Task** Market coverage — core.Markets. Use registered markets irrespective of customer counts. Output — Id, ZoneName, CurrencyId, Country. Priority — ZoneName forward database collation order. Cover position 1 and all preceding records. Keep the entire cutoff group. Would moving a boundary peer earlier change which observations qualify?
 
 ### I-TS-WITHTIES-I05 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for checkout cancellations. Use sales.Cancellations. Return these fields in sequence — Id, Reason, CancelledAt, OrderId. The review priority is Reason reverse database collation order. The first 3 places define the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Withdrawals — sales.Cancellations. Each observation is a recorded cancellation. Output — Id, Reason, CancelledAt, OrderId. Priority — Reason reverse database collation order. Cover position 3 and all preceding records. Keep the entire cutoff group. Explain whether an extra record with the same cutoff priorities could displace an existing peer.
 
 ### I-TS-WITHTIES-I06 · Intermediate
 
-**Task** Equality at the cutoff takes precedence over capacity for returned merchandise. Use sales.Returns. Return these fields in sequence — Id, ReceivedAt, Reason, OrderId. The review priority is ReceivedAt latest first. The initial capacity is 3,523, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Return intake — sales.Returns. Use return headers independent of refund amount. Output — Id, ReceivedAt, Reason, OrderId. Priority — ReceivedAt latest first. Cover position 3,523 and all preceding records. Keep the entire cutoff group. Could a recipient reconstruct a unique last row from the priorities alone?
 
 ## Advanced
 
 ### I-TS-WITHTIES-A01 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for parcel tracking. Use logistics.TrackingEvents. Return these fields in sequence — Id, ScannedAt, EventType, ShipmentId. The review priority is ScannedAt latest first. The nominal shortlist contains 486 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Carrier scans — logistics.TrackingEvents. Use individual scans regardless of parcel count. Output — Id, ScannedAt, EventType, ShipmentId. Priority — ScannedAt latest first. Cover position 486 and all preceding records. Keep the entire cutoff group. Would an additional comparison on Id change eligibility here? Explain.
 
 ### I-TS-WITHTIES-A02 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for exchange rate coverage. Use finance.ExchangeRates. Return these fields in sequence — Id, UnitsPerUSD, CurrencyId, EffectiveOn. The review priority is UnitsPerUSD ascending. The award line is at one-based position 79. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. Output — Id, UnitsPerUSD, CurrencyId, EffectiveOn. Priority — UnitsPerUSD ascending. Cover position 79 and all preceding records. Keep the entire cutoff group. Report the last admitted UnitsPerUSD and whether it appears more than once in the result.
 
 ### I-TS-WITHTIES-A03 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for invoice issue audit. Use finance.Invoices. Return these fields in sequence — Id, IssuedAt, Amount, OrderId. The review priority is IssuedAt earliest first. The first 4,890 places define the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Issued bills — finance.Invoices. Invoice value belongs to the bill irrespective of the number of payments. Output — Id, IssuedAt, Amount, OrderId. Priority — IssuedAt earliest first. Cover position 4,890 and all preceding records. Keep the entire cutoff group. Give the number of places required beyond the nominal capacity, using the grid as evidence.
 
 ### I-TS-WITHTIES-A04 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for regional credit coverage. Use core.Customers. Return these fields in sequence — Id, JoinedAt, MarketId, Nickname. The review priority is JoinedAt earliest first. The initial capacity is 99, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Output — Id, JoinedAt, MarketId, Nickname. Priority — JoinedAt earliest first. Cover position 99 and all preceding records. Keep the entire cutoff group. Would moving a boundary peer earlier change which observations qualify?
 
 ### I-TS-WITHTIES-A05 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for staff reporting structure. Use hr.Employees. Return these fields in sequence — Id, DepartmentId, ManagerId, LeftOn. The review priority is DepartmentId descending. The nominal shortlist contains 645 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Output — Id, DepartmentId, ManagerId, LeftOn. Priority — DepartmentId descending. Cover position 645 and all preceding records. Keep the entire cutoff group. Explain whether an extra record with the same cutoff priorities could displace an existing peer.
 
 ### I-TS-WITHTIES-A06 · Advanced
 
-**Task** Equality at the cutoff takes precedence over capacity for carrier service review. Use logistics.Shipments. Return these fields in sequence — Id, DeliveredAt, ProviderId, ShippedAt. The review priority is DeliveredAt earliest first (NULLs first). The award line is at one-based position 12,802. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Output — Id, DeliveredAt, ProviderId, ShippedAt. Priority — DeliveredAt earliest first (NULLs first). Cover position 12,802 and all preceding records. Keep the entire cutoff group. Could a recipient reconstruct a unique last row from the priorities alone?
 
 ## Edge cases and logical traps
 
 ### I-TS-WITHTIES-E01 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for stock changes. Use inventory.Movements. Return these fields in sequence — Id, PostedAt, Reason, InventoryId. The review priority is PostedAt earliest first. The first 3 places define the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Output — Id, PostedAt, Reason, InventoryId. Priority — PostedAt earliest first. Cover position 3 and all preceding records. Keep the entire cutoff group. Would an additional comparison on Id change eligibility here? Explain.
 
 ### I-TS-WITHTIES-E02 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for sourcing lead times. Use inventory.Suppliers. Return these fields in sequence — Id, LeadDays, MarketId, Label. The review priority is LeadDays ascending. The initial capacity is 31, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Explain whether the final file can exceed the nominal size.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Output — Id, LeadDays, MarketId, Label. Priority — LeadDays ascending. Cover position 31 and all preceding records. Keep the entire cutoff group. Report the last admitted LeadDays and whether it appears more than once in the result.
 
 ### I-TS-WITHTIES-E03 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for checkout conversion. Use sales.Carts. Return these fields in sequence — Id, CreatedAt, CustomerId, ConvertedOrderId. The review priority is CreatedAt latest first. The nominal shortlist contains 1,352 records. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Would using identity as an additional qualification criterion preserve the specified peer rule?
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Output — Id, CreatedAt, CustomerId, ConvertedOrderId. Priority — CreatedAt latest first. Cover position 1,352 and all preceding records. Keep the entire cutoff group. Give the number of places required beyond the nominal capacity, using the grid as evidence.
 
 ### I-TS-WITHTIES-E04 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for processor audit. Use finance.PaymentTransactions. Return these fields in sequence — Id, EventType, Amount, PaymentId. The review priority is EventType forward database collation order. The award line is at one-based position 2. Include the leading group through this line. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Would using identity as an additional qualification criterion preserve the specified peer rule?
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Output — Id, EventType, Amount, PaymentId. Priority — EventType forward database collation order. Cover position 2 and all preceding records. Keep the entire cutoff group. Would moving a boundary peer earlier change which observations qualify?
 
 ### I-TS-WITHTIES-E05 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for source quality. Use staging.RawRecords. Return these fields in sequence — Id, RawStatus, RawCustomer, ExternalId. The review priority is RawStatus forward database collation order (NULLs first). The first position defines the qualifying cutoff. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Would using identity as an additional qualification criterion preserve the specified peer rule?
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Output — Id, RawStatus, RawCustomer, ExternalId. Priority — RawStatus forward database collation order (NULLs first). Cover position 1 and all preceding records. Keep the entire cutoff group. Explain whether an extra record with the same cutoff priorities could displace an existing peer.
 
 ### I-TS-WITHTIES-E06 · Edge cases and logical traps
 
-**Task** Equality at the cutoff takes precedence over capacity for catalog repricing. Use catalog.PriceHistory. Return these fields in sequence — Id, ProductId, EffectiveOn, UnitPrice. The review priority is ProductId ascending. The initial capacity is 9, with overflow permitted solely for boundary peers. Include every additional row level with the final qualifying value. Ordering inside a tied group is unrestricted. Would using identity as an additional qualification criterion preserve the specified peer rule?
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Output — Id, ProductId, EffectiveOn, UnitPrice. Priority — ProductId ascending. Cover position 9 and all preceding records. Keep the entire cutoff group. Could a recipient reconstruct a unique last row from the priorities alone?

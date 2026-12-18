@@ -8,170 +8,172 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · Return one row per different combination of the displayed values. Retain a missing value as a possible category. Text follows database equality, including case, accents and padding. Any stored representative of an equal group is acceptable. Attribute all stored fields to the local source name on the card.
+
 ## Basic
 
 ### A-39af02f94dbcef-B01 · Basic
 
-**Task** Prepare a vocabulary of observed values for stock changes. Use inventory.Movements. The local source name for every stored field must be “PostingFeed”. Return PostedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Which values are represented in the source? Local name “PostingFeed”. Return PostedAt.
 
 ### A-39af02f94dbcef-B02 · Basic
 
-**Task** Supply the category codes actually in use for procurement quotes. Use inventory.SupplierProducts. The local source name for every stored field must be “OfferFeed”. Return SupplierId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Supply offers — inventory.SupplierProducts. A product can have competing quotes. Which values belong on the business register? Local name “OfferFeed”. Return SupplierId.
 
 ### A-39af02f94dbcef-B03 · Basic
 
-**Task** Prepare a field-level coverage list for compensation review. Use hr.SalaryHistory. The local source name for every stored field must be “RateFeed”. Return AnnualUSD. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Pay history — hr.SalaryHistory. Keep historical rates in scope after a revision. Build the single-field selector for the export. Local name “RateFeed”. Return AnnualUSD.
 
 ### A-39af02f94dbcef-B04 · Basic
 
-**Task** Design a compact lookup extract for category hierarchy. Use catalog.Categories. The local source name for every stored field must be “FamilyFeed”. Return ParentId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Category tree — catalog.Categories. Include top-level nodes. List the available choices without assigning frequencies. Local name “FamilyFeed”. Return ParentId.
 
 ### A-39af02f94dbcef-B05 · Basic
 
-**Task** Publish a list of represented values for merchandise classification. Use catalog.Products. The local source name for every stored field must be “ModelFeed”. Return BrandId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Record the observed range of choices as individual entries. Local name “ModelFeed”. Return BrandId.
 
 ### A-39af02f94dbcef-B06 · Basic
 
-**Task** Provide a source-driven menu of choices for checkout cancellations. Use sales.Cancellations. The local source name for every stored field must be “WithdrawalFeed”. Return Reason. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Withdrawals — sales.Cancellations. Each observation is a recorded cancellation. Prepare a directory of possible matches drawn only from the file. Local name “WithdrawalFeed”. Return Reason.
 
 ### A-39af02f94dbcef-B07 · Basic
 
-**Task** Build the observed domain for inbound scheduling. Use inventory.PurchaseOrders. The local source name for every stored field must be “PurchaseFeed”. Return DueOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Identify which entries have supporting records. Local name “PurchaseFeed”. Return DueOn.
 
 ### A-39af02f94dbcef-B08 · Basic
 
-**Task** Document the recorded alternatives for invoice issue audit. Use finance.Invoices. The local source name for every stored field must be “BillFeed”. Return Amount. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Issued bills — finance.Invoices. Invoice value belongs to the bill irrespective of the number of payments. Supply the comparison vocabulary requested by the receiving team. Local name “BillFeed”. Return Amount.
 
 ### A-39af02f94dbcef-B09 · Basic
 
-**Task** Prepare input options drawn from actual records for basket pricing behavior. Use sales.OrderItems. The local source name for every stored field must be “LineFeed”. Return OrderId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. Create the lookup column used to reconcile the next import. Local name “LineFeed”. Return OrderId.
 
 ### A-39af02f94dbcef-B10 · Basic
 
-**Task** Produce a one-field comparison list for carrier service review. Use logistics.Shipments. The local source name for every stored field must be “ParcelFeed”. Return DeliveredAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Supply the values that can actually occur in this extract. Local name “ParcelFeed”. Return DeliveredAt.
 
 ## Intermediate
 
 ### A-39af02f94dbcef-I01 · Intermediate
 
-**Task** Report actual pairings rather than all possible combinations for basket composition. Use sales.CartItems. The local source name for every stored field must be “EntryFeed”. Return Qty, then CartId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Keep each second value attached to its original first value. Local name “EntryFeed”. Return Qty, then CartId. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I02 · Intermediate
 
-**Task** Capture only the profiles that occurred together in payment acceptance. Use finance.Payments. The local source name for every stored field must be “TenderFeed”. Return MethodId, then Amount. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Tender attempts — finance.Payments. Retain failed attempts alongside captures. Show which combinations actually occurred. Do not manufacture pairings. Local name “TenderFeed”. Return MethodId, then Amount. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I03 · Intermediate
 
-**Task** Keep the second attribute attached to its first-field context for buyer lifecycle register. Use sales.Orders. The local source name for every stored field must be “CheckoutFeed”. Return Status, then Total. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Checkout audit — sales.Orders. A checkout is recorded even if it never becomes a captured payment. A two-part lookup must preserve each field’s context. Local name “CheckoutFeed”. Return Status, then Total. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I04 · Intermediate
 
-**Task** Distinguish the recorded combinations available for delivery coverage. Use core.Addresses. The local source name for every stored field must be “DestinationFeed”. Return IsPrimary, then PostalCode. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Address register — core.Addresses. Buyers can supply multiple destinations. The shared first value must not erase a different second value. Local name “DestinationFeed”. Return IsPrimary, then PostalCode. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I05 · Intermediate
 
-**Task** Show the observed associations required for exchange rate coverage. Use finance.ExchangeRates. The local source name for every stored field must be “ConversionFeed”. Return CurrencyId, then UnitsPerUSD. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. An exporter merged records on the final stored field alone. Rebuild the intended pairs. Local name “ConversionFeed”. Return CurrencyId, then UnitsPerUSD. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I06 · Intermediate
 
-**Task** Keep separate entries when either field changes in campaign participation. Use marketing.Interactions. The local source name for every stored field must be “ContactFeed”. Return EventType, then CampaignId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Campaign response — marketing.Interactions. Repeated contact with the same buyer is in scope. A selection menu needs both dimensions together. Local name “ContactFeed”. Return EventType, then CampaignId. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I07 · Intermediate
 
-**Task** Describe the recorded field pairings for product feedback. Use catalog.Reviews. The local source name for every stored field must be “ReviewFeed”. Return Rating, then Body. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Feedback — catalog.Reviews. A score remains a review even without a comment. Preserve differences in either field, even when one value dominates. Local name “ReviewFeed”. Return Rating, then Body. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I08 · Intermediate
 
-**Task** Deliver a compact cross-reference for promotion terms. Use marketing.Coupons. The local source name for every stored field must be “VoucherFeed”. Return PercentOff, then ExpiresOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. The receiving system stores a pair as one choice. Local name “VoucherFeed”. Return PercentOff, then ExpiresOn. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I09 · Intermediate
 
-**Task** Remove repeated combinations without losing the final field in membership lifecycle. Use sales.Subscriptions. The local source name for every stored field must be “ContractFeed”. Return EndedAt, then StartedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Contract terms — sales.Subscriptions. Include contracts without an end date. The auditor needs matched pairs, never two independent lists. Local name “ContractFeed”. Return EndedAt, then StartedAt. State whether the local name changes the published headings.
 
 ### A-39af02f94dbcef-I10 · Intermediate
 
-**Task** Create a coverage register at the requested joint grain for checkout conversion. Use sales.Carts. The local source name for every stored field must be “BasketFeed”. Return ConvertedOrderId, then CreatedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Provide the profiles needed to reconcile these two fields. Local name “BasketFeed”. Return ConvertedOrderId, then CreatedAt. State whether the local name changes the published headings.
 
 ## Advanced
 
 ### A-39af02f94dbcef-A01 · Advanced
 
-**Task** Preserve all combinations needed to reconcile site replenishment policy. Use inventory.Inventory. The local source name for every stored field must be “PositionFeed”. Return WarehouseId, then ReorderPoint, then OnHand. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. A reviewer wants a record identifier added to each entry. State how that would affect the report grain.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Local name “PositionFeed”. Return WarehouseId, then ReorderPoint, then OnHand. Explain when suppressing the final stored field could change the number of entries.
 
 ### A-39af02f94dbcef-A02 · Advanced
 
-**Task** Model a reference file that excludes unrequested source details for staff reporting structure. Use hr.Employees. The local source name for every stored field must be “WorkerFeed”. Return DepartmentId, then HiredOn, then LeftOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain whether the file could also serve as a count of the source observations without further evidence.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Local name “WorkerFeed”. Return DepartmentId, then HiredOn, then LeftOn. Identify two records in a hypothetical feed that the proposed layout would combine despite different source identities.
 
 ### A-39af02f94dbcef-A03 · Advanced
 
-**Task** Treat every displayed dimension as part of the signature for support ownership. Use support.Tickets. The local source name for every stored field must be “CaseFeed”. Return AgentId, then ClosedAt, then CustomerId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. If an incoming source row repeats all displayed values, specify whether the published coverage changes.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Local name “CaseFeed”. Return AgentId, then ClosedAt, then CustomerId. If the second stored value alone changed, decide whether both profiles could survive.
 
 ### A-39af02f94dbcef-A04 · Advanced
 
-**Task** The audit needs a lossless list of observed profiles for regional credit coverage. Use core.Customers. The local source name for every stored field must be “ProfileFeed”. Return MarketId, then Nickname, then FullName. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Describe how one newly observed displayed value would affect this directory.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Local name “ProfileFeed”. Return MarketId, then Nickname, then FullName. Decide whether matching first and last stored fields would suffice to combine records.
 
 ### A-39af02f94dbcef-A05 · Advanced
 
-**Task** An integration contract defines equality across all requested cells for source quality. Use staging.RawRecords. The local source name for every stored field must be “ImportFeed”. Return RawStatus, then RawCustomer, then RawDate. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. State whether two equal-looking records can be distinguished from this report alone.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Local name “ImportFeed”. Return RawStatus, then RawCustomer, then RawDate. Explain whether swapping the first two displayed columns would change the number of entries.
 
 ### A-39af02f94dbcef-A06 · Advanced
 
-**Task** Retain complete shared patterns even across different source records in application telemetry. Use analytics.AppEvents. The local source name for every stored field must be “SignalFeed”. Return EventType, then CustomerId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. A downstream consumer reads only the first field. Decide whether the entire required layout is preserved by that choice.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Local name “SignalFeed”. Return EventType, then CustomerId. The destination proposes comparing only the first stored field. Describe one way this could lose information.
 
 ### A-39af02f94dbcef-A07 · Advanced
 
-**Task** Build a nonredundant classification register for marketing investment. Use marketing.Campaigns. The local source name for every stored field must be “PromotionFeed”. Return StartsOn, then EndsOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Determine whether the output can certify the original order of occurrence.
+**Task** Campaign calendar — marketing.Campaigns. A campaign may exist without an interaction. Local name “PromotionFeed”. Return StartsOn, then EndsOn. Identify what would change if a source occurrence number became part of every displayed profile.
 
 ### A-39af02f94dbcef-A08 · Advanced
 
-**Task** Represent every recorded profile at the published grain for service correspondence. Use support.Messages. The local source name for every stored field must be “ReplyFeed”. Return FromAgent, then Body. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain whether the number of returned entries is guaranteed to equal the number of source records.
+**Task** Service transcript — support.Messages. A ticket may contribute multiple replies. Local name “ReplyFeed”. Return FromAgent, then Body. Explain whether this file can recover the original frequency of each profile.
 
 ### A-39af02f94dbcef-A09 · Advanced
 
-**Task** The analyst needs a complete menu of observed field combinations for inbound scheduling. Use inventory.PurchaseOrders. The local source name for every stored field must be “PurchaseFeed”. Return WarehouseId, then ReceivedOn, then DueOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Two submissions differ only in their internal row numbers. Decide whether the contract requires separate lines.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Local name “PurchaseFeed”. Return WarehouseId, then ReceivedOn, then DueOn. A reviewer proposes dropping the first stored field after combining records. Could duplicate rows reappear?
 
 ### A-39af02f94dbcef-A10 · Advanced
 
-**Task** Produce a consolidated field signature list for stock changes. Use inventory.Movements. The local source name for every stored field must be “PostingFeed”. Return Reason, then PostedAt, then QtyDelta. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Specify whether two records with different omitted details can contribute the same displayed entry.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Local name “PostingFeed”. Return Reason, then PostedAt, then QtyDelta. Explain why a new source occurrence can leave this register unchanged.
 
 ## Edge cases and logical traps
 
 ### A-39af02f94dbcef-E01 · Edge cases and logical traps
 
-**Task** Keep missing attributes distinct from actual zeroes or text in processor audit. Use finance.PaymentTransactions. The local source name for every stored field must be “EventFeed”. Return Amount. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain whether the file could also serve as a count of the source observations without further evidence.
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Local name “EventFeed”. Return Amount. Assess whether two Amount values that look the same at whole-unit precision must represent a single entry.
 
 ### A-39af02f94dbcef-E02 · Edge cases and logical traps
 
-**Task** Preserve observed boundaries without substituting sentinel values in risk review. Use support.FraudAlerts. The local source name for every stored field must be “AlertFeed”. Return Score. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. If an incoming source row repeats all displayed values, specify whether the published coverage changes.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Local name “AlertFeed”. Return Score. Two source records share Score. Identify whether any other displayed input could keep them apart and whether source identity alone matters.
 
 ### A-39af02f94dbcef-E03 · Edge cases and logical traps
 
-**Task** Publish values as recorded without cleaning the input for parcel tracking. Use logistics.TrackingEvents. The local source name for every stored field must be “ScanFeed”. Return EventType. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Describe how one newly observed displayed value would affect this directory.
+**Task** Carrier scans — logistics.TrackingEvents. Use individual scans regardless of parcel count. Local name “ScanFeed”. Return EventType. Consider two otherwise matching inputs whose EventType spellings differ only by case. Explain which comparison policy governs them.
 
 ### A-39af02f94dbcef-E04 · Edge cases and logical traps
 
-**Task** Avoid assuming equal visible entries have equal source identities in segment migration. Use core.SegmentHistory. The local source name for every stored field must be “MembershipFeed”. Return ValidFrom. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. State whether two equal-looking records can be distinguished from this report alone.
+**Task** Membership archive — core.SegmentHistory. Include previous assignments as well as recent ones. Local name “MembershipFeed”. Return ValidFrom. Would displaying only the calendar year of ValidFrom be enough to establish that two entries match? Explain.
 
 ### A-39af02f94dbcef-E05 · Edge cases and logical traps
 
-**Task** Retain incomplete profiles where present in rewards accrual. Use core.LoyaltyTransactions. The local source name for every stored field must be “AwardFeed”. Return PostedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. A downstream consumer reads only the first field. Decide whether the entire required layout is preserved by that choice.
+**Task** Reward postings — core.LoyaltyTransactions. Posted points measure activity before subsequent returns. Local name “AwardFeed”. Return PostedAt. Would displaying only the calendar year of PostedAt be enough to establish that two entries match? Explain.
 
 ### A-39af02f94dbcef-E06 · Edge cases and logical traps
 
-**Task** Separate missing cells from literal placeholder strings in order milestones. Use sales.StatusHistory. The local source name for every stored field must be “TransitionFeed”. Return Status. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Determine whether the output can certify the original order of occurrence.
+**Task** Checkout milestones — sales.StatusHistory. Historical transitions remain in scope after a later change. Local name “TransitionFeed”. Return Status. Consider two otherwise matching inputs whose Status spellings differ only by case. Explain which comparison policy governs them.
 
 ### A-39af02f94dbcef-E07 · Edge cases and logical traps
 
-**Task** Use stored comparison behavior for shift attendance patterns. Use hr.Attendance. The local source name for every stored field must be “ShiftFeed”. Return MinutesWorked. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain whether the number of returned entries is guaranteed to equal the number of source records.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Local name “ShiftFeed”. Return MinutesWorked. Two source records share MinutesWorked. Identify whether any other displayed input could keep them apart and whether source identity alone matters.
 
 ### A-39af02f94dbcef-E08 · Edge cases and logical traps
 
-**Task** Prepare a review list without inventing unobserved pairings for assortment options. Use catalog.AttributeValues. The local source name for every stored field must be “OptionFeed”. Return AttributeId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Two submissions differ only in their internal row numbers. Decide whether the contract requires separate lines.
+**Task** Variant properties — catalog.AttributeValues. An option belongs to a particular variant and attribute. Local name “OptionFeed”. Return AttributeId. Two source records share AttributeId. Identify whether any other displayed input could keep them apart and whether source identity alone matters.
 
 ### A-39af02f94dbcef-E09 · Edge cases and logical traps
 
-**Task** Avoid silently excluding unusual values from sourcing lead times. Use inventory.Suppliers. The local source name for every stored field must be “PartnerFeed”. Return LeadDays. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Specify whether two records with different omitted details can contribute the same displayed entry.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Local name “PartnerFeed”. Return LeadDays. Two source records share LeadDays. Identify whether any other displayed input could keep them apart and whether source identity alone matters.
 
 ### A-39af02f94dbcef-E10 · Edge cases and logical traps
 
-**Task** Retain every observed combination including sparse cases for catalog repricing. Use catalog.PriceHistory. The local source name for every stored field must be “QuoteFeed”. Return EffectiveOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. A reviewer wants a record identifier added to each entry. State how that would affect the report grain.
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Local name “QuoteFeed”. Return EffectiveOn. Would displaying only the calendar year of EffectiveOn be enough to establish that two entries match? Explain.

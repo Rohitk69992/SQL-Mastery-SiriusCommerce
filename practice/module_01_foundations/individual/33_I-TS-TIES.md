@@ -8,170 +8,172 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · The same snapshot must produce the same row sequence on every run. Report any requested justification separately from the result.
+
 ## Basic
 
 ### I-TS-TIES-B01 · Basic
 
-**Task** A repeatable line-by-line audit is needed for procurement quotes. Use inventory.SupplierProducts. Return these fields in sequence — Id, ProductId, SupplierId. The review priority is SupplierId ascending, then Id ascending.
+**Task** Supply offers — inventory.SupplierProducts. A product can have competing quotes. Output — Id, ProductId, SupplierId. Priority — SupplierId ascending, then Id ascending.
 
 ### I-TS-TIES-B02 · Basic
 
-**Task** A repeatable line-by-line audit is needed for compensation review. Use hr.SalaryHistory. Return these fields in sequence — Id, EmployeeId, EffectiveOn. The review priority is EffectiveOn latest first, then Id ascending.
+**Task** Pay history — hr.SalaryHistory. Keep historical rates in scope after a revision. Output — Id, EmployeeId, EffectiveOn. Priority — EffectiveOn latest first, then Id ascending.
 
 ### I-TS-TIES-B03 · Basic
 
-**Task** A repeatable line-by-line audit is needed for processor audit. Use finance.PaymentTransactions. Return these fields in sequence — Id, PaymentId, OccurredAt. The review priority is OccurredAt earliest first, then Id descending.
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Output — Id, PaymentId, OccurredAt. Priority — OccurredAt earliest first, then Id descending.
 
 ### I-TS-TIES-B04 · Basic
 
-**Task** A repeatable line-by-line audit is needed for parcel tracking. Use logistics.TrackingEvents. Return these fields in sequence — Id, ShipmentId, ScannedAt. The review priority is ScannedAt earliest first, then Id ascending.
+**Task** Carrier scans — logistics.TrackingEvents. Use individual scans regardless of parcel count. Output — Id, ShipmentId, ScannedAt. Priority — ScannedAt earliest first, then Id ascending.
 
 ### I-TS-TIES-B05 · Basic
 
-**Task** A repeatable line-by-line audit is needed for shift attendance patterns. Use hr.Attendance. Return these fields in sequence — Id, EmployeeId, WorkDate. The review priority is WorkDate earliest first, then Id descending.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Output — Id, EmployeeId, WorkDate. Priority — WorkDate earliest first, then Id descending.
 
 ### I-TS-TIES-B06 · Basic
 
-**Task** A repeatable line-by-line audit is needed for marketing investment. Use marketing.Campaigns. Return these fields in sequence — Id, Label, StartsOn. The review priority is StartsOn latest first, then Id ascending.
+**Task** Campaign calendar — marketing.Campaigns. A campaign may exist without an interaction. Output — Id, Label, StartsOn. Priority — StartsOn latest first, then Id ascending.
 
 ### I-TS-TIES-B07 · Basic
 
-**Task** A repeatable line-by-line audit is needed for segment migration. Use core.SegmentHistory. Return these fields in sequence — Id, CustomerId, SegmentId. The review priority is SegmentId ascending, then Id ascending.
+**Task** Membership archive — core.SegmentHistory. Include previous assignments as well as recent ones. Output — Id, CustomerId, SegmentId. Priority — SegmentId ascending, then Id ascending.
 
 ### I-TS-TIES-B08 · Basic
 
-**Task** A repeatable line-by-line audit is needed for staff reporting structure. Use hr.Employees. Return these fields in sequence — Id, HiredOn, LeftOn. The review priority is LeftOn latest first (NULLs last), then Id ascending.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Output — Id, HiredOn, LeftOn. Priority — LeftOn latest first (NULLs last), then Id ascending.
 
 ### I-TS-TIES-B09 · Basic
 
-**Task** A repeatable line-by-line audit is needed for service correspondence. Use support.Messages. Return these fields in sequence — Id, TicketId, FromAgent. The review priority is FromAgent ascending, then Id descending.
+**Task** Service transcript — support.Messages. A ticket may contribute multiple replies. Output — Id, TicketId, FromAgent. Priority — FromAgent ascending, then Id descending.
 
 ### I-TS-TIES-B10 · Basic
 
-**Task** A repeatable line-by-line audit is needed for campaign participation. Use marketing.Interactions. Return these fields in sequence — Id, CustomerId, CampaignId. The review priority is CampaignId ascending, then Id ascending.
+**Task** Campaign response — marketing.Interactions. Repeated contact with the same buyer is in scope. Output — Id, CustomerId, CampaignId. Priority — CampaignId ascending, then Id ascending.
 
 ## Intermediate
 
 ### I-TS-TIES-I01 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for payment acceptance. Use finance.Payments. Return these fields in sequence — Id, AttemptedAt, Amount, MethodId. The review priority is Amount ascending, then MethodId descending, then Id ascending.
+**Task** Tender attempts — finance.Payments. Retain failed attempts alongside captures. Output — Id, AttemptedAt, Amount, MethodId. Priority — Amount ascending, then MethodId descending, then Id ascending.
 
 ### I-TS-TIES-I02 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for checkout conversion. Use sales.Carts. Return these fields in sequence — Id, ConvertedOrderId, CreatedAt, CustomerId. The review priority is CreatedAt latest first, then CustomerId ascending, then Id descending.
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Output — Id, ConvertedOrderId, CreatedAt, CustomerId. Priority — CreatedAt latest first, then CustomerId ascending, then Id descending.
 
 ### I-TS-TIES-I03 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for returned merchandise. Use sales.Returns. Return these fields in sequence — Id, OrderId, ReceivedAt, Reason. The review priority is ReceivedAt earliest first, then Reason forward database collation order, then Id ascending.
+**Task** Return intake — sales.Returns. Use return headers independent of refund amount. Output — Id, OrderId, ReceivedAt, Reason. Priority — ReceivedAt earliest first, then Reason forward database collation order, then Id ascending.
 
 ### I-TS-TIES-I04 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for basket pricing behavior. Use sales.OrderItems. Return these fields in sequence — Id, VariantId, Discount, Qty. The review priority is Discount descending, then Qty ascending, then Id descending.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. Output — Id, VariantId, Discount, Qty. Priority — Discount descending, then Qty ascending, then Id descending.
 
 ### I-TS-TIES-I05 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for membership lifecycle. Use sales.Subscriptions. Return these fields in sequence — Id, CustomerId, StartedAt, PlanId. The review priority is StartedAt earliest first, then PlanId descending, then Id ascending.
+**Task** Contract terms — sales.Subscriptions. Include contracts without an end date. Output — Id, CustomerId, StartedAt, PlanId. Priority — StartedAt earliest first, then PlanId descending, then Id ascending.
 
 ### I-TS-TIES-I06 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for assortment options. Use catalog.AttributeValues. Return these fields in sequence — Id, VariantId, AttributeId, OptionValue. The review priority is AttributeId ascending, then OptionValue forward database collation order, then Id ascending.
+**Task** Variant properties — catalog.AttributeValues. An option belongs to a particular variant and attribute. Output — Id, VariantId, AttributeId, OptionValue. Priority — AttributeId ascending, then OptionValue forward database collation order, then Id ascending.
 
 ### I-TS-TIES-I07 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for regional credit coverage. Use core.Customers. Return these fields in sequence — Id, Nickname, MarketId, CreditLimit. The review priority is MarketId ascending, then CreditLimit descending (NULLs last), then Id ascending.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Output — Id, Nickname, MarketId, CreditLimit. Priority — MarketId ascending, then CreditLimit descending (NULLs last), then Id ascending.
 
 ### I-TS-TIES-I08 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for inbound scheduling. Use inventory.PurchaseOrders. Return these fields in sequence — Id, SupplierId, ReceivedOn, WarehouseId. The review priority is ReceivedOn latest first, then WarehouseId ascending, then Id descending.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Output — Id, SupplierId, ReceivedOn, WarehouseId. Priority — ReceivedOn latest first, then WarehouseId ascending, then Id descending.
 
 ### I-TS-TIES-I09 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for rewards accrual. Use core.LoyaltyTransactions. Return these fields in sequence — Id, OrderId, Points, AccountId. The review priority is Points ascending, then AccountId ascending, then Id ascending.
+**Task** Reward postings — core.LoyaltyTransactions. Posted points measure activity before subsequent returns. Output — Id, OrderId, Points, AccountId. Priority — Points ascending, then AccountId ascending, then Id ascending.
 
 ### I-TS-TIES-I10 · Intermediate
 
-**Task** A deterministic export for comparing two runs is needed for buyer lifecycle register. Use sales.Orders. Return these fields in sequence — Id, OrderedAt, Total, CustomerId. The review priority is Total descending, then CustomerId ascending, then Id descending.
+**Task** Checkout audit — sales.Orders. A checkout is recorded even if it never becomes a captured payment. Output — Id, OrderedAt, Total, CustomerId. Priority — Total descending, then CustomerId ascending, then Id descending.
 
 ## Advanced
 
 ### I-TS-TIES-A01 · Advanced
 
-**Task** An exact replay of the intake queue is needed for sourcing lead times. Use inventory.Suppliers. Return these fields in sequence — Id, Label, MarketId, LeadDays. The review priority is MarketId ascending, then LeadDays descending, then Label forward database collation order, then Id descending.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Output — Label, MarketId, LeadDays. Priority — MarketId ascending, then LeadDays descending, then Label forward database collation order, then Id descending. Keep Id out of the file. Explain whether equal displayed rows can still occupy stable positions.
 
 ### I-TS-TIES-A02 · Advanced
 
-**Task** An exact replay of the intake queue is needed for checkout cancellations. Use sales.Cancellations. Return these fields in sequence — Id, OrderId, CancelledAt, Reason. The review priority is CancelledAt earliest first, then Reason forward database collation order, then OrderId ascending, then Id ascending.
+**Task** Withdrawals — sales.Cancellations. Each observation is a recorded cancellation. Output — Id, OrderId, CancelledAt, Reason. Priority — CancelledAt earliest first, then Reason forward database collation order, then OrderId ascending, then Id ascending. Give the earliest comparison that could separate two rows with the same CancelledAt.
 
 ### I-TS-TIES-A03 · Advanced
 
-**Task** An exact replay of the intake queue is needed for promotion terms. Use marketing.Coupons. Return these fields in sequence — Id, Code, PercentOff, CampaignId. The review priority is PercentOff ascending, then CampaignId descending, then Code forward database collation order, then Id descending.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. Output — Code, PercentOff, CampaignId. Priority — PercentOff ascending, then CampaignId descending, then Code forward database collation order, then Id descending. Keep Id out of the file. State whether omitting a sort field from the display changes the population.
 
 ### I-TS-TIES-A04 · Advanced
 
-**Task** An exact replay of the intake queue is needed for product feedback. Use catalog.Reviews. Return these fields in sequence — Id, OrderItemId, SubmittedAt, Rating. The review priority is SubmittedAt latest first, then Rating ascending, then OrderItemId descending, then Id ascending.
+**Task** Feedback — catalog.Reviews. A score remains a review even without a comment. Output — Id, OrderItemId, SubmittedAt, Rating. Priority — SubmittedAt latest first, then Rating ascending, then OrderItemId descending, then Id ascending. If SubmittedAt is repeated, explain what a receiver can safely infer from the first row.
 
 ### I-TS-TIES-A05 · Advanced
 
-**Task** An exact replay of the intake queue is needed for catalog repricing. Use catalog.PriceHistory. Return these fields in sequence — Id, ProductId, EffectiveOn, UnitPrice. The review priority is EffectiveOn earliest first, then UnitPrice ascending, then ProductId ascending, then Id ascending.
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Output — ProductId, EffectiveOn, UnitPrice. Priority — EffectiveOn earliest first, then UnitPrice ascending, then ProductId ascending, then Id ascending. Keep Id out of the file. Name the ordering information a reader cannot recover from the visible fields.
 
 ### I-TS-TIES-A06 · Advanced
 
-**Task** An exact replay of the intake queue is needed for invoice issue audit. Use finance.Invoices. Return these fields in sequence — Id, OrderId, IssuedAt, Amount. The review priority is IssuedAt latest first, then Amount ascending, then OrderId descending, then Id ascending.
+**Task** Issued bills — finance.Invoices. Invoice value belongs to the bill irrespective of the number of payments. Output — Id, OrderId, IssuedAt, Amount. Priority — IssuedAt latest first, then Amount ascending, then OrderId descending, then Id ascending. Could reversing only Id change the leading group? Explain.
 
 ### I-TS-TIES-A07 · Advanced
 
-**Task** An exact replay of the intake queue is needed for merchandise classification. Use catalog.Products. Return these fields in sequence — Id, Label, BrandId, CategoryId. The review priority is BrandId ascending, then CategoryId descending, then Label forward database collation order, then Id descending.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Output — Label, BrandId, CategoryId. Priority — BrandId ascending, then CategoryId descending, then Label forward database collation order, then Id descending. Keep Id out of the file. Explain whether equal displayed rows can still occupy stable positions.
 
 ### I-TS-TIES-A08 · Advanced
 
-**Task** An exact replay of the intake queue is needed for category hierarchy. Use catalog.Categories. Return these fields in sequence — Id, Label, ParentId. The review priority is ParentId ascending (NULLs first), then Label forward database collation order, then Id ascending.
+**Task** Category tree — catalog.Categories. Include top-level nodes. Output — Id, Label, ParentId. Priority — ParentId ascending (NULLs first), then Label forward database collation order, then Id ascending. Which part of the contract would fail if the client used a different order for equal ParentId values?
 
 ### I-TS-TIES-A09 · Advanced
 
-**Task** An exact replay of the intake queue is needed for order milestones. Use sales.StatusHistory. Return these fields in sequence — Id, OrderId, ChangedAt, Status. The review priority is ChangedAt earliest first, then Status reverse database collation order, then OrderId ascending, then Id descending.
+**Task** Checkout milestones — sales.StatusHistory. Historical transitions remain in scope after a later change. Output — OrderId, ChangedAt, Status. Priority — ChangedAt earliest first, then Status reverse database collation order, then OrderId ascending, then Id descending. Keep Id out of the file. State whether omitting a sort field from the display changes the population.
 
 ### I-TS-TIES-A10 · Advanced
 
-**Task** An exact replay of the intake queue is needed for stock changes. Use inventory.Movements. Return these fields in sequence — Id, InventoryId, PostedAt, Reason. The review priority is PostedAt latest first, then Reason forward database collation order, then InventoryId descending, then Id ascending.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Output — Id, InventoryId, PostedAt, Reason. Priority — PostedAt latest first, then Reason forward database collation order, then InventoryId descending, then Id ascending. If every comparison before Id tied, which value would win? State the direction.
 
 ## Edge cases and logical traps
 
 ### I-TS-TIES-E01 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for market localization. Use core.Markets. Return these fields in sequence — Id, Country, ZoneName. The review priority is ZoneName forward database collation order, then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Market coverage — core.Markets. Use registered markets irrespective of customer counts. Output — Country, ZoneName. Priority — ZoneName forward database collation order, then Id ascending. Keep Id out of the file. Name the ordering information a reader cannot recover from the visible fields.
 
 ### I-TS-TIES-E02 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for basket composition. Use sales.CartItems. Return these fields in sequence — Id, CartId, VariantId. The review priority is VariantId descending, then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Output — Id, CartId, VariantId. Priority — VariantId descending, then Id ascending. Give the earliest comparison that could separate two rows with the same VariantId.
 
 ### I-TS-TIES-E03 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for site replenishment policy. Use inventory.Inventory. Return these fields in sequence — Id, VariantId, OnHand. The review priority is OnHand ascending, then Id descending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Output — VariantId, OnHand. Priority — OnHand ascending, then Id descending. Keep Id out of the file. Explain whether equal displayed rows can still occupy stable positions.
 
 ### I-TS-TIES-E04 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for source quality. Use staging.RawRecords. Return these fields in sequence — Id, ExternalId, RawCustomer. The review priority is RawCustomer forward database collation order (NULLs first), then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Output — Id, ExternalId, RawCustomer. Priority — RawCustomer forward database collation order (NULLs first), then Id ascending. If RawCustomer is repeated, explain what a receiver can safely infer from the first row. Describe the position of missing RawCustomer values and how ties among them are resolved.
 
 ### I-TS-TIES-E05 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for exchange rate coverage. Use finance.ExchangeRates. Return these fields in sequence — Id, UnitsPerUSD, EffectiveOn. The review priority is EffectiveOn earliest first, then Id descending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. Output — UnitsPerUSD, EffectiveOn. Priority — EffectiveOn earliest first, then Id descending. Keep Id out of the file. State whether omitting a sort field from the display changes the population.
 
 ### I-TS-TIES-E06 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for support ownership. Use support.Tickets. Return these fields in sequence — Id, OpenedAt, Subject. The review priority is Subject reverse database collation order, then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Output — Id, OpenedAt, Subject. Priority — Subject reverse database collation order, then Id ascending. Could reversing only Id change the leading group? Explain.
 
 ### I-TS-TIES-E07 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for delivery coverage. Use core.Addresses. Return these fields in sequence — Id, CustomerId, MarketId. The review priority is MarketId ascending, then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Address register — core.Addresses. Buyers can supply multiple destinations. Output — CustomerId, MarketId. Priority — MarketId ascending, then Id ascending. Keep Id out of the file. Name the ordering information a reader cannot recover from the visible fields.
 
 ### I-TS-TIES-E08 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for application telemetry. Use analytics.AppEvents. Return these fields in sequence — Id, OccurredAt, CustomerId. The review priority is CustomerId descending (NULLs last), then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Output — Id, OccurredAt, CustomerId. Priority — CustomerId descending (NULLs last), then Id ascending. Which part of the contract would fail if the client used a different order for equal CustomerId values? Describe the position of missing CustomerId values and how ties among them are resolved.
 
 ### I-TS-TIES-E09 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for carrier service review. Use logistics.Shipments. Return these fields in sequence — Id, ShippedAt, PromisedAt. The review priority is PromisedAt earliest first, then Id descending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Output — ShippedAt, PromisedAt. Priority — PromisedAt earliest first, then Id descending. Keep Id out of the file. Explain whether equal displayed rows can still occupy stable positions.
 
 ### I-TS-TIES-E10 · Edge cases and logical traps
 
-**Task** A reproducible register despite equal first priorities is needed for risk review. Use support.FraudAlerts. Return these fields in sequence — Id, PaymentId, RaisedAt. The review priority is RaisedAt earliest first, then Id ascending. Explain the effect on reproducibility of discarding the final priority.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Output — Id, PaymentId, RaisedAt. Priority — RaisedAt earliest first, then Id ascending. If every comparison before Id tied, which value would win? State the direction.

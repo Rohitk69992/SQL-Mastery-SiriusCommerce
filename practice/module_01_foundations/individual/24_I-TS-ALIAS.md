@@ -86,7 +86,7 @@ For query tasks, submit a single read-only result. Unless specified, use every s
 
 ### I-TS-ALIAS-E03 · Edge cases and logical traps
 
-**Task** Present a question-like yes/no heading without altering the underlying flag. Use support.Messages. Return FromAgent labeled “Agent flag”, then Body labeled “Message text”.
+**Task** Present a sender-role heading without altering the underlying flag. Use support.Messages. Return FromAgent labeled “Agent flag”, then Body labeled “Message text”.
 
 ### I-TS-ALIAS-E04 · Edge cases and logical traps
 

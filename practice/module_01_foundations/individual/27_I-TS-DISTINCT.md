@@ -8,170 +8,172 @@ Use only this connection. Treat incident records, candidate layouts and policy c
 
 For query tasks, submit a single read-only result. Unless specified, use every source row once, keep duplicate rows, NULLs, empty strings and stored precision, and leave row order unrestricted. Return only the requested fields, in the stated sequence. Derived columns need no particular label unless requested.
 
+**Contract** · Return one row per different combination of the displayed values. Retain a missing value as a possible category. Text follows database equality, including case, accents and padding. Any stored representative of an equal group is acceptable.
+
 ## Basic
 
 ### I-TS-DISTINCT-B01 · Basic
 
-**Task** Prepare a vocabulary of observed values for exchange rate coverage. Use finance.ExchangeRates. Return CurrencyId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. Which values are represented in the source? Return CurrencyId.
 
 ### I-TS-DISTINCT-B02 · Basic
 
-**Task** Supply the category codes actually in use for promotion terms. Use marketing.Coupons. Return PercentOff. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. Build a selector of offered discount percentages. Exclude voucher identifiers. Return PercentOff.
 
 ### I-TS-DISTINCT-B03 · Basic
 
-**Task** Prepare a field-level coverage list for regional credit coverage. Use core.Customers. Return MarketId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Build the single-field selector for the export. Return MarketId.
 
 ### I-TS-DISTINCT-B04 · Basic
 
-**Task** Design a compact lookup extract for market localization. Use core.Markets. Return ZoneName. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Market coverage — core.Markets. Use registered markets irrespective of customer counts. List the available choices without assigning frequencies. Return ZoneName.
 
 ### I-TS-DISTINCT-B05 · Basic
 
-**Task** Publish a list of represented values for site replenishment policy. Use inventory.Inventory. Return ReorderPoint. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Record the observed range of choices as individual entries. Return ReorderPoint.
 
 ### I-TS-DISTINCT-B06 · Basic
 
-**Task** Provide a source-driven menu of choices for membership lifecycle. Use sales.Subscriptions. Return StartedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Contract terms — sales.Subscriptions. Include contracts without an end date. Prepare a directory of possible matches drawn only from the file. Return StartedAt.
 
 ### I-TS-DISTINCT-B07 · Basic
 
-**Task** Build the observed domain for checkout conversion. Use sales.Carts. Return CreatedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Identify which entries have supporting records. Return CreatedAt.
 
 ### I-TS-DISTINCT-B08 · Basic
 
-**Task** Document the recorded alternatives for product feedback. Use catalog.Reviews. Return Rating. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Feedback — catalog.Reviews. A score remains a review even without a comment. List the recorded choices. Return Rating.
 
 ### I-TS-DISTINCT-B09 · Basic
 
-**Task** Prepare input options drawn from actual records for support ownership. Use support.Tickets. Return Subject. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Create the lookup column used to reconcile the next import. Return Subject.
 
 ### I-TS-DISTINCT-B10 · Basic
 
-**Task** Produce a one-field comparison list for delivery coverage. Use core.Addresses. Return MarketId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Address register — core.Addresses. Buyers can supply multiple destinations. Supply the values that can actually occur in this extract. Return MarketId.
 
 ## Intermediate
 
 ### I-TS-DISTINCT-I01 · Intermediate
 
-**Task** Report actual pairings rather than all possible combinations for source quality. Use staging.RawRecords. Return RawCustomer, then RawDate. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Keep each second value attached to its original first value. Return RawCustomer, then RawDate.
 
 ### I-TS-DISTINCT-I02 · Intermediate
 
-**Task** Capture only the profiles that occurred together in merchandise classification. Use catalog.Products. Return BrandId, then CategoryId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Show which combinations actually occurred. Do not manufacture pairings. Return BrandId, then CategoryId.
 
 ### I-TS-DISTINCT-I03 · Intermediate
 
-**Task** Keep the second attribute attached to its first-field context for buyer lifecycle register. Use sales.Orders. Return Status, then AddressId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Checkout audit — sales.Orders. A checkout is recorded even if it never becomes a captured payment. A two-part lookup must preserve each field’s context. Return Status, then AddressId.
 
 ### I-TS-DISTINCT-I04 · Intermediate
 
-**Task** Distinguish the recorded combinations available for basket pricing behavior. Use sales.OrderItems. Return Qty, then OrderId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. The shared first value must not erase a different second value. Return Qty, then OrderId.
 
 ### I-TS-DISTINCT-I05 · Intermediate
 
-**Task** Show the observed associations required for inbound scheduling. Use inventory.PurchaseOrders. Return DueOn, then SupplierId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. An exporter merged records on the final stored field alone. Rebuild the intended pairs. Return DueOn, then SupplierId.
 
 ### I-TS-DISTINCT-I06 · Intermediate
 
-**Task** Keep separate entries when either field changes in stock changes. Use inventory.Movements. Return PostedAt, then QtyDelta. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. A selection menu needs both dimensions together. Return PostedAt, then QtyDelta.
 
 ### I-TS-DISTINCT-I07 · Intermediate
 
-**Task** Describe the recorded field pairings for processor audit. Use finance.PaymentTransactions. Return EventType, then Amount. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Preserve differences in either field, even when one value dominates. Return EventType, then Amount.
 
 ### I-TS-DISTINCT-I08 · Intermediate
 
-**Task** Deliver a compact cross-reference for campaign participation. Use marketing.Interactions. Return EventType, then CustomerId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Campaign response — marketing.Interactions. Repeated contact with the same buyer is in scope. The receiving system stores a pair as one choice. Return EventType, then CustomerId.
 
 ### I-TS-DISTINCT-I09 · Intermediate
 
-**Task** Remove repeated combinations without losing the final field in staff reporting structure. Use hr.Employees. Return HiredOn, then LeftOn. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. The auditor needs matched pairs, never two independent lists. Return HiredOn, then LeftOn.
 
 ### I-TS-DISTINCT-I10 · Intermediate
 
-**Task** Create a coverage register at the requested joint grain for basket composition. Use sales.CartItems. Return Qty, then VariantId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Provide the profiles needed to reconcile these two fields. Return Qty, then VariantId.
 
 ## Advanced
 
 ### I-TS-DISTINCT-A01 · Advanced
 
-**Task** Preserve all combinations needed to reconcile payment acceptance. Use finance.Payments. Return MethodId, then Status, then Amount. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Tender attempts — finance.Payments. Retain failed attempts alongside captures. Return MethodId, then Status, then Amount. Explain when suppressing the final stored field could change the number of entries.
 
 ### I-TS-DISTINCT-A02 · Advanced
 
-**Task** Model a reference file that excludes unrequested source details for application telemetry. Use analytics.AppEvents. Return EventType, then CustomerId, then OccurredAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Return EventType, then CustomerId, then OccurredAt. Identify two records in a hypothetical feed that the proposed layout would combine despite different source identities.
 
 ### I-TS-DISTINCT-A03 · Advanced
 
-**Task** Treat every displayed dimension as part of the signature for risk review. Use support.FraudAlerts. Return ReviewedBy, then Score. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Return ReviewedBy, then Score. If the last value alone changed, decide whether both profiles could survive.
 
 ### I-TS-DISTINCT-A04 · Advanced
 
-**Task** The audit needs a lossless list of observed profiles for assortment options. Use catalog.AttributeValues. Return AttributeId, then OptionValue. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Variant properties — catalog.AttributeValues. An option belongs to a particular variant and attribute. Return AttributeId, then OptionValue. A reviewer retained only the first value. Describe the information lost when the second differs.
 
 ### I-TS-DISTINCT-A05 · Advanced
 
-**Task** An integration contract defines equality across all requested cells for segment migration. Use core.SegmentHistory. Return SegmentId, then ValidFrom. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Membership archive — core.SegmentHistory. Include previous assignments as well as recent ones. Return SegmentId, then ValidFrom. Explain whether swapping the first two displayed columns would change the number of entries.
 
 ### I-TS-DISTINCT-A06 · Advanced
 
-**Task** Retain complete shared patterns even across different source records in carrier service review. Use logistics.Shipments. Return ProviderId, then DeliveredAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Return ProviderId, then DeliveredAt. The destination proposes comparing only the first stored field. Describe one way this could lose information.
 
 ### I-TS-DISTINCT-A07 · Advanced
 
-**Task** Build a nonredundant classification register for catalog repricing. Use catalog.PriceHistory. Return EffectiveOn, then UnitPrice. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Return EffectiveOn, then UnitPrice. Identify what would change if a source occurrence number became part of every displayed profile.
 
 ### I-TS-DISTINCT-A08 · Advanced
 
-**Task** Represent every recorded profile at the published grain for sourcing lead times. Use inventory.Suppliers. Return MarketId, then LeadDays. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Return MarketId, then LeadDays. Explain whether this file can recover the original frequency of each profile.
 
 ### I-TS-DISTINCT-A09 · Advanced
 
-**Task** The analyst needs a complete menu of observed field combinations for shift attendance patterns. Use hr.Attendance. Return MinutesWorked, then WorkDate. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Return MinutesWorked, then WorkDate. A reviewer proposes dropping the first stored field after combining records. Could duplicate rows reappear?
 
 ### I-TS-DISTINCT-A10 · Advanced
 
-**Task** Produce a consolidated field signature list for rewards accrual. Use core.LoyaltyTransactions. Return Points, then AccountId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation.
+**Task** Reward postings — core.LoyaltyTransactions. Posted points measure activity before subsequent returns. Return Points, then AccountId. Explain why a new source occurrence can leave this register unchanged.
 
 ## Edge cases and logical traps
 
 ### I-TS-DISTINCT-E01 · Edge cases and logical traps
 
-**Task** Keep missing attributes distinct from actual zeroes or text in regional credit coverage. Use core.Customers. Return Nickname. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain how the empty nickname and the all-space nickname behave under the source comparison rules.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Return Nickname. Explain how the empty nickname and the all-space nickname behave under the source comparison rules.
 
 ### I-TS-DISTINCT-E02 · Edge cases and logical traps
 
-**Task** Preserve observed boundaries without substituting sentinel values in source quality. Use staging.RawRecords. Return RawStatus. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Check how the original spellings Paid and PAID followed by a space are represented as comparison classes.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Return RawStatus. Check how the original spellings Paid and PAID followed by a space are represented as comparison classes.
 
 ### I-TS-DISTINCT-E03 · Edge cases and logical traps
 
-**Task** Publish values as recorded without cleaning the input for regional credit coverage. Use core.Customers. Return FullName. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Compare the visible membership of JOSE, jose and José under the active text rules.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Return FullName. Compare the visible membership of JOSE, jose and José under the active text rules.
 
 ### I-TS-DISTINCT-E04 · Edge cases and logical traps
 
-**Task** Avoid assuming equal visible entries have equal source identities in source quality. Use staging.RawRecords. Return ExternalId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. State whether ABC and abc occupy separate comparison classes.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Return ExternalId. State whether ABC and abc occupy separate comparison classes.
 
 ### I-TS-DISTINCT-E05 · Edge cases and logical traps
 
-**Task** Retain incomplete profiles where present in application telemetry. Use analytics.AppEvents. Return CustomerId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Account for anonymous event references without treating absence as a numeric customer.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Return CustomerId. Account for anonymous event references without treating absence as a numeric customer.
 
 ### I-TS-DISTINCT-E06 · Edge cases and logical traps
 
-**Task** Separate missing cells from literal placeholder strings in staff reporting structure. Use hr.Employees. Return ManagerId. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Keep the root reporting relationship observable.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Return ManagerId. Keep the root reporting relationship observable.
 
 ### I-TS-DISTINCT-E07 · Edge cases and logical traps
 
-**Task** Use stored comparison behavior for regional credit coverage. Use core.Customers. Return CreditLimit. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Explain whether the missing-limit case can still be distinguished from zero.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Return CreditLimit. Explain whether the missing-limit case can still be distinguished from zero.
 
 ### I-TS-DISTINCT-E08 · Edge cases and logical traps
 
-**Task** Prepare a review list without inventing unobserved pairings for source quality. Use staging.RawRecords. Return RawCustomer. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Treat the reference as supplied text. Explain whether 1 and 0001 are interchangeable here.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Return RawCustomer. Treat the reference as supplied text. Explain whether 1 and 0001 are interchangeable here.
 
 ### I-TS-DISTINCT-E09 · Edge cases and logical traps
 
-**Task** Avoid silently excluding unusual values from site replenishment policy. Use inventory.Inventory. Return OnHand. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Preserve known zero stock rather than treating it as an unknown quantity.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Return OnHand. Preserve known zero stock rather than treating it as an unknown quantity.
 
 ### I-TS-DISTINCT-E10 · Edge cases and logical traps
 
-**Task** Retain every observed combination including sparse cases for support ownership. Use support.Tickets. Return ClosedAt. Keep one row per different combination of the displayed values, including any missing values. Compare text under the database collation. Retain the absence of a closing time without assigning a calendar date.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Return ClosedAt. Retain the absence of a closing time without assigning a calendar date.

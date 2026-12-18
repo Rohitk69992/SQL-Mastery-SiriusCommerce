@@ -28,3 +28,13 @@ data/
 .git/
 !curriculum/concept_inventory.csv
 !curriculum/database_coverage_matrix.csv
+submissions/
+answers/
+solutions/
+private/
+evaluation/
+*.private.sql
+*.answer.sql
+*.solution.sql
+*.sqlplan
+*.xel

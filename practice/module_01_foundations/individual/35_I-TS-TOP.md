@@ -12,166 +12,166 @@ For query tasks, submit a single read-only result. Unless specified, use every s
 
 ### I-TS-TOP-B01 · Basic
 
-**Task** An export for exchange rate coverage has a hard row ceiling. A tie must not increase its size. Use finance.ExchangeRates. Return these fields in sequence — Id, CurrencyId, EffectiveOn, UnitsPerUSD. The review priority is CurrencyId ascending, then Id descending. Return at most the first 3 rows.
+**Task** Currency history — finance.ExchangeRates. Rates express local units per USD. Output — Id, CurrencyId, EffectiveOn, UnitsPerUSD. Priority — CurrencyId ascending, then Id descending. Hard limit of 3 rows.
 
 ### I-TS-TOP-B02 · Basic
 
-**Task** An export for basket pricing behavior has a hard row ceiling. A tie must not increase its size. Use sales.OrderItems. Return these fields in sequence — Id, Discount, Qty, VariantId. The review priority is Discount descending, then Id ascending. Return at most the first 6 rows.
+**Task** Line pricing — sales.OrderItems. The recorded discount applies to a line, and unit price is frozen at checkout. Output — Id, Discount, Qty, VariantId. Priority — Discount descending, then Id ascending. Hard limit of 6 rows.
 
 ### I-TS-TOP-B03 · Basic
 
-**Task** An export for site replenishment policy has a hard row ceiling. A tie must not increase its size. Use inventory.Inventory. Return these fields in sequence — Id, OnHand, WarehouseId, VariantId. The review priority is OnHand descending, then Id descending. Return at most the first 10 rows.
+**Task** Stock coverage — inventory.Inventory. A stock position refers to a variant at a site. Output — Id, OnHand, WarehouseId, VariantId. Priority — OnHand descending, then Id descending. Hard limit of 10 rows.
 
 ### I-TS-TOP-B04 · Basic
 
-**Task** An export for checkout conversion has a hard row ceiling. A tie must not increase its size. Use sales.Carts. Return these fields in sequence — Id, CreatedAt, CustomerId, ConvertedOrderId. The review priority is CreatedAt latest first, then Id ascending. Return at most the first 15 rows.
+**Task** Basket conversion — sales.Carts. Include baskets without a purchase reference. Output — Id, CreatedAt, CustomerId, ConvertedOrderId. Priority — CreatedAt latest first, then Id ascending. Hard limit of 15 rows.
 
 ### I-TS-TOP-B05 · Basic
 
-**Task** An export for market localization has a hard row ceiling. A tie must not increase its size. Use core.Markets. Return these fields in sequence — Id, ZoneName, CurrencyId, Country. The review priority is ZoneName forward database collation order, then Id descending. Return at most the first 7 rows.
+**Task** Market coverage — core.Markets. Use registered markets irrespective of customer counts. Output — Id, ZoneName, CurrencyId, Country. Priority — ZoneName forward database collation order, then Id descending. Hard limit of 7 rows.
 
 ### I-TS-TOP-B06 · Basic
 
-**Task** An export for campaign participation has a hard row ceiling. A tie must not increase its size. Use marketing.Interactions. Return these fields in sequence — Id, EventType, CampaignId, CustomerId. The review priority is EventType forward database collation order, then Id ascending. Return only the first row.
+**Task** Campaign response — marketing.Interactions. Repeated contact with the same buyer is in scope. Output — Id, EventType, CampaignId, CustomerId. Priority — EventType forward database collation order, then Id ascending. Hard limit of 1 row.
 
 ### I-TS-TOP-B07 · Basic
 
-**Task** An export for order milestones has a hard row ceiling. A tie must not increase its size. Use sales.StatusHistory. Return these fields in sequence — Id, ChangedAt, Status, OrderId. The review priority is ChangedAt latest first, then Id descending. Return at most the first 9 rows.
+**Task** Checkout milestones — sales.StatusHistory. Historical transitions remain in scope after a later change. Output — Id, ChangedAt, Status, OrderId. Priority — ChangedAt latest first, then Id descending. Hard limit of 9 rows.
 
 ### I-TS-TOP-B08 · Basic
 
-**Task** An export for staff reporting structure has a hard row ceiling. A tie must not increase its size. Use hr.Employees. Return these fields in sequence — Id, HiredOn, DepartmentId, LeftOn. The review priority is HiredOn earliest first, then Id ascending. Return at most the first 4 rows.
+**Task** Staff register — hr.Employees. A reporting assignment is part of an employee record. Output — Id, HiredOn, DepartmentId, LeftOn. Priority — HiredOn earliest first, then Id ascending. Hard limit of 4 rows.
 
 ### I-TS-TOP-B09 · Basic
 
-**Task** An export for merchandise classification has a hard row ceiling. A tie must not increase its size. Use catalog.Products. Return these fields in sequence — Id, CategoryId, BrandId, Label. The review priority is CategoryId ascending, then Id descending. Return at most the first 12 rows.
+**Task** Product range — catalog.Products. Model records form the population, independent of SKU count. Output — Id, CategoryId, BrandId, Label. Priority — CategoryId ascending, then Id descending. Hard limit of 12 rows.
 
 ### I-TS-TOP-B10 · Basic
 
-**Task** An export for marketing investment has a hard row ceiling. A tie must not increase its size. Use marketing.Campaigns. Return these fields in sequence — Id, StartsOn, EndsOn, Label. The review priority is StartsOn earliest first, then Id ascending. Return at most the first 8 rows.
+**Task** Campaign calendar — marketing.Campaigns. A campaign may exist without an interaction. Output — Id, StartsOn, EndsOn, Label. Priority — StartsOn earliest first, then Id ascending. Hard limit of 8 rows.
 
 ## Intermediate
 
 ### I-TS-TOP-I01 · Intermediate
 
-**Task** Apply a proportional review budget to catalog repricing without expanding boundary ties. Use catalog.PriceHistory. Return these fields in sequence — Id, ProductId, EffectiveOn, UnitPrice. The review priority is ProductId ascending, then Id descending. Take the first 0.25% of all records, rounding any fractional row up.
+**Task** Catalog pricing — catalog.PriceHistory. Retain superseded quotes. Output — Id, ProductId, EffectiveOn, UnitPrice. Priority — ProductId ascending, then Id descending. Hard limit of 0.25% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I02 · Intermediate
 
-**Task** Apply a proportional review budget to parcel tracking without expanding boundary ties. Use logistics.TrackingEvents. Return these fields in sequence — Id, ScannedAt, EventType, ShipmentId. The review priority is ScannedAt latest first, then Id ascending. Take the first 1.5% of all records, rounding any fractional row up.
+**Task** Carrier scans — logistics.TrackingEvents. Use individual scans regardless of parcel count. Output — Id, ScannedAt, EventType, ShipmentId. Priority — ScannedAt latest first, then Id ascending. Hard limit of 1.5% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I03 · Intermediate
 
-**Task** Apply a proportional review budget to promotion terms without expanding boundary ties. Use marketing.Coupons. Return these fields in sequence — Id, PercentOff, CampaignId, Code. The review priority is PercentOff ascending, then Id descending. Take the first 2.75% of all records, rounding any fractional row up.
+**Task** Voucher terms — marketing.Coupons. An offered discount need never be redeemed. Output — Id, PercentOff, CampaignId, Code. Priority — PercentOff ascending, then Id descending. Hard limit of 2.75% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I04 · Intermediate
 
-**Task** Apply a proportional review budget to compensation review without expanding boundary ties. Use hr.SalaryHistory. Return these fields in sequence — Id, AnnualUSD, EffectiveOn, EmployeeId. The review priority is AnnualUSD ascending, then Id ascending. Take the first 10% of all records, rounding any fractional row up.
+**Task** Pay history — hr.SalaryHistory. Keep historical rates in scope after a revision. Output — Id, AnnualUSD, EffectiveOn, EmployeeId. Priority — AnnualUSD ascending, then Id ascending. Hard limit of 10% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I05 · Intermediate
 
-**Task** Apply a proportional review budget to sourcing lead times without expanding boundary ties. Use inventory.Suppliers. Return these fields in sequence — Id, MarketId, LeadDays, Label. The review priority is MarketId ascending, then Id descending. Take the first 12.5% of all records, rounding any fractional row up.
+**Task** Sourcing directory — inventory.Suppliers. The population is the supplier directory, independent of its product offers. Output — Id, MarketId, LeadDays, Label. Priority — MarketId ascending, then Id descending. Hard limit of 12.5% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I06 · Intermediate
 
-**Task** Apply a proportional review budget to risk review without expanding boundary ties. Use support.FraudAlerts. Return these fields in sequence — Id, Score, ReviewedBy, PaymentId. The review priority is Score ascending, then Id ascending. Take the first 5% of all records, rounding any fractional row up.
+**Task** Risk review — support.FraudAlerts. An alert is evidence of a flag only. Output — Id, Score, ReviewedBy, PaymentId. Priority — Score ascending, then Id ascending. Hard limit of 5% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I07 · Intermediate
 
-**Task** Apply a proportional review budget to rewards accrual without expanding boundary ties. Use core.LoyaltyTransactions. Return these fields in sequence — Id, Points, AccountId, OrderId. The review priority is Points ascending, then Id descending. Take the first 3.125% of all records, rounding any fractional row up.
+**Task** Reward postings — core.LoyaltyTransactions. Posted points measure activity before subsequent returns. Output — Id, Points, AccountId, OrderId. Priority — Points ascending, then Id descending. Hard limit of 3.125% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I08 · Intermediate
 
-**Task** Apply a proportional review budget to application telemetry without expanding boundary ties. Use analytics.AppEvents. Return these fields in sequence — Id, CustomerId, EventType, OccurredAt. The review priority is CustomerId ascending (NULLs first), then Id ascending. Take the first 8.5% of all records, rounding any fractional row up.
+**Task** Application telemetry — analytics.AppEvents. Anonymous activity remains in scope. Output — Id, CustomerId, EventType, OccurredAt. Priority — CustomerId ascending (NULLs first), then Id ascending. Hard limit of 8.5% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I09 · Intermediate
 
-**Task** Apply a proportional review budget to regional credit coverage without expanding boundary ties. Use core.Customers. Return these fields in sequence — Id, JoinedAt, MarketId, Nickname. The review priority is JoinedAt earliest first, then Id descending. Take the first 15% of all records, rounding any fractional row up.
+**Task** Customer profiles — core.Customers. Separate the profile grain from the buyer’s order history. Output — Id, JoinedAt, MarketId, Nickname. Priority — JoinedAt earliest first, then Id descending. Hard limit of 15% of the source, with fractional row counts rounded up.
 
 ### I-TS-TOP-I10 · Intermediate
 
-**Task** Apply a proportional review budget to support ownership without expanding boundary ties. Use support.Tickets. Return these fields in sequence — Id, AgentId, ClosedAt, Subject. The review priority is AgentId ascending (NULLs first), then Id ascending. Take the first 0.5% of all records, rounding any fractional row up.
+**Task** Service queue — support.Tickets. Keep unresolved and unassigned tickets in scope. Output — Id, AgentId, ClosedAt, Subject. Priority — AgentId ascending (NULLs first), then Id ascending. Hard limit of 0.5% of the source, with fractional row counts rounded up.
 
 ## Advanced
 
 ### I-TS-TOP-A01 · Advanced
 
-**Task** An export for membership lifecycle has a hard row ceiling. A tie must not increase its size. Use sales.Subscriptions. Return these fields in sequence — Id, EndedAt, PlanId, CustomerId. The review priority is EndedAt latest first (NULLs last), then PlanId ascending, then Id descending. Return at most the first 3 rows.
+**Task** Contract terms — sales.Subscriptions. Include contracts without an end date. Output — Id, EndedAt, PlanId, CustomerId. Priority — EndedAt latest first (NULLs last), then PlanId ascending, then Id descending. Hard limit of 3 rows. Explain whether the visible result can prove the source has no further records.
 
 ### I-TS-TOP-A02 · Advanced
 
-**Task** An export for source quality has a hard row ceiling. A tie must not increase its size. Use staging.RawRecords. Return these fields in sequence — Id, RawStatus, RawCustomer, ExternalId. The review priority is RawStatus reverse database collation order (NULLs last), then RawCustomer reverse database collation order (NULLs last), then Id ascending. Return at most the first 6 rows.
+**Task** Import audit — staging.RawRecords. Keep invalid and padded input in its stored form. Output — Id, RawStatus, RawCustomer, ExternalId. Priority — RawStatus reverse database collation order (NULLs last), then RawCustomer reverse database collation order (NULLs last), then Id ascending. Hard limit of 6 rows. When all earlier comparisons tie, state which Id has priority.
 
 ### I-TS-TOP-A03 · Advanced
 
-**Task** An export for returned merchandise has a hard row ceiling. A tie must not increase its size. Use sales.Returns. Return these fields in sequence — Id, ReceivedAt, Reason, OrderId. The review priority is ReceivedAt latest first, then Reason forward database collation order, then Id descending. Return at most the first 10 rows.
+**Task** Return intake — sales.Returns. Use return headers independent of refund amount. Output — Id, ReceivedAt, Reason, OrderId. Priority — ReceivedAt latest first, then Reason forward database collation order, then Id descending. Hard limit of 10 rows. If two candidates share ReceivedAt, state when only one could qualify.
 
 ### I-TS-TOP-A04 · Advanced
 
-**Task** An export for basket composition has a hard row ceiling. A tie must not increase its size. Use sales.CartItems. Return these fields in sequence — Id, VariantId, Qty, CartId. The review priority is VariantId ascending, then Qty descending, then Id ascending. Return at most the first 15 rows.
+**Task** Basket contents — sales.CartItems. Each line belongs to one basket and one variant. Output — Id, VariantId, Qty, CartId. Priority — VariantId ascending, then Qty descending, then Id ascending. Hard limit of 15 rows. Would an extra row below the cutoff necessarily enter this file? Explain.
 
 ### I-TS-TOP-A05 · Advanced
 
-**Task** An export for payment acceptance has a hard row ceiling. A tie must not increase its size. Use finance.Payments. Return these fields in sequence — Id, AttemptedAt, MethodId, Amount. The review priority is AttemptedAt earliest first, then MethodId ascending, then Id descending. Return at most the first 7 rows.
+**Task** Tender attempts — finance.Payments. Retain failed attempts alongside captures. Output — Id, AttemptedAt, MethodId, Amount. Priority — AttemptedAt earliest first, then MethodId ascending, then Id descending. Hard limit of 7 rows. Name the evidence in this result that distinguishes records with equal first priorities.
 
 ### I-TS-TOP-A06 · Advanced
 
-**Task** An export for stock changes has a hard row ceiling. A tie must not increase its size. Use inventory.Movements. Return these fields in sequence — Id, PostedAt, Reason, InventoryId. The review priority is PostedAt earliest first, then Reason reverse database collation order, then Id ascending. Return only the first row.
+**Task** Warehouse postings — inventory.Movements. Preserve the posting grain even for consolidated dispatches. Output — Id, PostedAt, Reason, InventoryId. Priority — PostedAt earliest first, then Reason reverse database collation order, then Id ascending. Hard limit of 1 row. Report the number of unused places if the file ends early.
 
 ### I-TS-TOP-A07 · Advanced
 
-**Task** An export for service correspondence has a hard row ceiling. A tie must not increase its size. Use support.Messages. Return these fields in sequence — Id, TicketId, FromAgent, SentAt. The review priority is TicketId ascending, then FromAgent ascending, then Id descending. Return at most the first 9 rows.
+**Task** Service transcript — support.Messages. A ticket may contribute multiple replies. Output — Id, TicketId, FromAgent, SentAt. Priority — TicketId ascending, then FromAgent ascending, then Id descending. Hard limit of 9 rows. If a record exactly matches the first priority at the boundary, does that guarantee admission?
 
 ### I-TS-TOP-A08 · Advanced
 
-**Task** An export for category hierarchy has a hard row ceiling. A tie must not increase its size. Use catalog.Categories. Return these fields in sequence — Id, ParentId, Label. The review priority is ParentId ascending (NULLs first), then Label reverse database collation order, then Id ascending. Return at most the first 4 rows.
+**Task** Category tree — catalog.Categories. Include top-level nodes. Output — Id, ParentId, Label. Priority — ParentId ascending (NULLs first), then Label reverse database collation order, then Id ascending. Hard limit of 4 rows. Explain how the priority on Id affects repeated runs.
 
 ### I-TS-TOP-A09 · Advanced
 
-**Task** An export for segment migration has a hard row ceiling. A tie must not increase its size. Use core.SegmentHistory. Return these fields in sequence — Id, ValidFrom, SegmentId, CustomerId. The review priority is ValidFrom earliest first, then SegmentId ascending, then Id descending. Return at most the first 12 rows.
+**Task** Membership archive — core.SegmentHistory. Include previous assignments as well as recent ones. Output — Id, ValidFrom, SegmentId, CustomerId. Priority — ValidFrom earliest first, then SegmentId ascending, then Id descending. Hard limit of 12 rows. Would reversing the display column order change membership under this contract?
 
 ### I-TS-TOP-A10 · Advanced
 
-**Task** An export for invoice issue audit has a hard row ceiling. A tie must not increase its size. Use finance.Invoices. Return these fields in sequence — Id, Amount, IssuedAt, OrderId. The review priority is Amount ascending, then IssuedAt latest first, then Id ascending. Return at most the first 8 rows.
+**Task** Issued bills — finance.Invoices. Invoice value belongs to the bill irrespective of the number of payments. Output — Id, Amount, IssuedAt, OrderId. Priority — Amount ascending, then IssuedAt latest first, then Id ascending. Hard limit of 8 rows. State whether a hard capacity permits a final incomplete priority group.
 
 ## Edge cases and logical traps
 
 ### I-TS-TOP-E01 · Edge cases and logical traps
 
-**Task** An export for shift attendance patterns has a hard row ceiling. A tie must not increase its size. Use hr.Attendance. Return these fields in sequence — Id, EmployeeId, MinutesWorked, WorkDate. The review priority is EmployeeId ascending, then MinutesWorked ascending, then Id descending. Return at most the first 0 rows.
+**Task** Shift records — hr.Attendance. Only recorded shifts count as observations. Output — Id, EmployeeId, MinutesWorked, WorkDate. Priority — EmployeeId ascending, then MinutesWorked ascending, then Id descending. Return the requested headings with capacity zero. Explain how the result differs from an absent grid.
 
 ### I-TS-TOP-E02 · Edge cases and logical traps
 
-**Task** Apply a proportional review budget to product feedback without expanding boundary ties. Use catalog.Reviews. Return these fields in sequence — Id, SubmittedAt, Rating, OrderItemId. The review priority is SubmittedAt earliest first, then Rating descending, then Id ascending. Take the first 1.5% of all records, rounding any fractional row up.
+**Task** Feedback — catalog.Reviews. A score remains a review even without a comment. Output — Id, SubmittedAt, Rating, OrderItemId. Priority — SubmittedAt earliest first, then Rating descending, then Id ascending. Hard limit of 1.5% of the source, with fractional row counts rounded up. When all earlier comparisons tie, state which Id has priority.
 
 ### I-TS-TOP-E03 · Edge cases and logical traps
 
-**Task** An export for processor audit has a hard row ceiling. A tie must not increase its size. Use finance.PaymentTransactions. Return these fields in sequence — Id, OccurredAt, EventType, PaymentId. The review priority is OccurredAt earliest first, then EventType forward database collation order, then Id descending. Return at most the first 500 rows.
+**Task** Processor activity — finance.PaymentTransactions. An authorization and a capture can relate to one tender. Output — Id, OccurredAt, EventType, PaymentId. Priority — OccurredAt earliest first, then EventType forward database collation order, then Id descending. Hard limit of 500 rows. If two candidates share OccurredAt, state when only one could qualify.
 
 ### I-TS-TOP-E04 · Edge cases and logical traps
 
-**Task** An export for checkout cancellations has a hard row ceiling. A tie must not increase its size. Use sales.Cancellations. Return these fields in sequence — Id, CancelledAt, Reason, OrderId. The review priority is CancelledAt latest first, then Reason reverse database collation order, then Id ascending. Return at most the first 500 rows.
+**Task** Withdrawals — sales.Cancellations. Each observation is a recorded cancellation. Output — Id, CancelledAt, Reason, OrderId. Priority — CancelledAt latest first, then Reason reverse database collation order, then Id ascending. Hard limit of 500 rows. Would an extra row below the cutoff necessarily enter this file? Explain.
 
 ### I-TS-TOP-E05 · Edge cases and logical traps
 
-**Task** An export for procurement quotes has a hard row ceiling. A tie must not increase its size. Use inventory.SupplierProducts. Return these fields in sequence — Id, SupplierId, UnitCost, ProductId. The review priority is SupplierId ascending, then UnitCost ascending, then Id descending. Return at most the first 81 rows.
+**Task** Supply offers — inventory.SupplierProducts. A product can have competing quotes. Output — Id, SupplierId, UnitCost, ProductId. Priority — SupplierId ascending, then UnitCost ascending, then Id descending. Hard limit of 81 rows. Name the evidence in this result that distinguishes records with equal first priorities.
 
 ### I-TS-TOP-E06 · Edge cases and logical traps
 
-**Task** Apply a proportional review budget to buyer lifecycle register without expanding boundary ties. Use sales.Orders. Return these fields in sequence — Id, OrderedAt, CustomerId, Total. The review priority is OrderedAt earliest first, then CustomerId descending, then Id ascending. Take the first 5% of all records, rounding any fractional row up.
+**Task** Checkout audit — sales.Orders. A checkout is recorded even if it never becomes a captured payment. Output — Id, OrderedAt, CustomerId, Total. Priority — OrderedAt earliest first, then CustomerId descending, then Id ascending. Hard limit of 5% of the source, with fractional row counts rounded up. Report the number of unused places if the file ends early.
 
 ### I-TS-TOP-E07 · Edge cases and logical traps
 
-**Task** An export for carrier service review has a hard row ceiling. A tie must not increase its size. Use logistics.Shipments. Return these fields in sequence — Id, ShippedAt, ProviderId, PromisedAt. The review priority is ShippedAt earliest first, then ProviderId ascending, then Id descending. Return at most the first 500 rows.
+**Task** Parcel handoff — logistics.Shipments. Each shipment carries its own delivery timeline. Output — Id, ShippedAt, ProviderId, PromisedAt. Priority — ShippedAt earliest first, then ProviderId ascending, then Id descending. Hard limit of 500 rows. If a record exactly matches the first priority at the boundary, does that guarantee admission?
 
 ### I-TS-TOP-E08 · Edge cases and logical traps
 
-**Task** An export for inbound scheduling has a hard row ceiling. A tie must not increase its size. Use inventory.PurchaseOrders. Return these fields in sequence — Id, DueOn, WarehouseId, SupplierId. The review priority is DueOn earliest first, then WarehouseId descending, then Id ascending. Return at most the first 500 rows.
+**Task** Inbound planning — inventory.PurchaseOrders. A purchase header can cover several intake lines. Output — Id, DueOn, WarehouseId, SupplierId. Priority — DueOn earliest first, then WarehouseId descending, then Id ascending. Hard limit of 500 rows. Explain how the priority on Id affects repeated runs.
 
 ### I-TS-TOP-E09 · Edge cases and logical traps
 
-**Task** An export for delivery coverage has a hard row ceiling. A tie must not increase its size. Use core.Addresses. Return these fields in sequence — Id, MarketId, IsPrimary, CustomerId. The review priority is MarketId descending, then IsPrimary ascending, then Id descending. Return at most the first 500 rows.
+**Task** Address register — core.Addresses. Buyers can supply multiple destinations. Output — Id, MarketId, IsPrimary, CustomerId. Priority — MarketId descending, then IsPrimary ascending, then Id descending. Hard limit of 500 rows. Would reversing the display column order change membership under this contract?
 
 ### I-TS-TOP-E10 · Edge cases and logical traps
 
-**Task** Apply a proportional review budget to assortment options without expanding boundary ties. Use catalog.AttributeValues. Return these fields in sequence — Id, VariantId, AttributeId, OptionValue. The review priority is VariantId ascending, then AttributeId descending, then Id ascending. Take the first 0.5% of all records, rounding any fractional row up.
+**Task** Variant properties — catalog.AttributeValues. An option belongs to a particular variant and attribute. Output — Id, VariantId, AttributeId, OptionValue. Priority — VariantId ascending, then AttributeId descending, then Id ascending. Hard limit of 0.5% of the source, with fractional row counts rounded up. State whether a hard capacity permits a final incomplete priority group.
