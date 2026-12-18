@@ -16,3 +16,21 @@
 
 - SiriusCommerceSmall loaded small, seed 731, 2.05s including Faker, bulk insert, set operations and columnstore.
 - First small trial exposed zero-saving coupon after rounding. Suppressed those redemptions. Edge probe found unused variants without unused products. Reserved product IDs. Final seed tests pending.
+
+- Created SiriusCommerceSmall using database/001.sql. Schema and negative constraint checks passed.
+
+- SiriusCommerceSmall loaded small, seed 731, 2.13s including Faker, bulk insert, set operations and columnstore.
+
+- Created SiriusCommerceSmall using database/001.sql. Schema and negative constraint checks passed.
+
+- SiriusCommerceSmall loaded small, seed 731, 2.2s including Faker, bulk insert, set operations and columnstore.
+
+- Created SiriusCommerceCheck using database/001.sql. Schema and negative constraint checks passed.
+
+- SiriusCommerceCheck loaded small, seed 731, 2.03s including Faker, bulk insert, set operations and columnstore.
+
+- Created SiriusCommerceCheck using database/001.sql. Schema and negative constraint checks passed.
+
+- SiriusCommerceCheck loaded small, seed 732, 2.0s including Faker, bulk insert, set operations and columnstore.
+
+- Gate C passed. python build.py small. All rows compared using ordered SHA-256, two identical loads and a distinct alternate seed. Standard is eligible.

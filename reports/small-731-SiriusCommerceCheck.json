@@ -1,0 +1,101 @@
+{
+  "name": "SiriusCommerceCheck",
+  "profile": "small",
+  "seed": 731,
+  "seconds": 2.03,
+  "rows": {
+    "finance.Currencies": 6,
+    "finance.ExchangeRates": 576,
+    "core.Markets": 6,
+    "core.Segments": 4,
+    "core.Customers": 1667,
+    "core.SegmentHistory": 2083,
+    "core.Addresses": 2000,
+    "core.Preferences": 333,
+    "core.LoyaltyAccounts": 186,
+    "hr.Departments": 8,
+    "hr.Employees": 83,
+    "hr.SalaryHistory": 166,
+    "hr.Attendance": 415,
+    "catalog.Categories": 64,
+    "catalog.Brands": 55,
+    "catalog.Products": 333,
+    "catalog.Variants": 399,
+    "catalog.Attributes": 2,
+    "catalog.AttributeValues": 478,
+    "catalog.PriceHistory": 666,
+    "inventory.Suppliers": 17,
+    "inventory.SupplierProducts": 416,
+    "inventory.Warehouses": 13,
+    "inventory.Inventory": 399,
+    "inventory.PurchaseOrders": 399,
+    "inventory.PurchaseOrderItems": 399,
+    "marketing.Campaigns": 30,
+    "marketing.Coupons": 30,
+    "sales.Orders": 5000,
+    "sales.OrderItems": 15776,
+    "sales.StatusHistory": 500,
+    "sales.Cancellations": 600,
+    "sales.Carts": 161,
+    "sales.CartItems": 503,
+    "finance.PaymentMethods": 4,
+    "finance.Payments": 5400,
+    "finance.PaymentTransactions": 5800,
+    "finance.Invoices": 4150,
+    "logistics.Providers": 3,
+    "logistics.Shipments": 4150,
+    "logistics.ShipmentItems": 100,
+    "logistics.TrackingEvents": 267,
+    "sales.Returns": 210,
+    "sales.ReturnItems": 210,
+    "finance.Refunds": 210,
+    "inventory.Movements": 7000,
+    "core.LoyaltyTransactions": 494,
+    "catalog.Reviews": 1667,
+    "marketing.Redemptions": 576,
+    "marketing.Interactions": 8333,
+    "sales.Plans": 3,
+    "sales.Subscriptions": 238,
+    "sales.SubscriptionHistory": 285,
+    "support.Tickets": 172,
+    "support.Messages": 301,
+    "support.FraudAlerts": 150,
+    "analytics.CustomerEvents": 749,
+    "analytics.AuditLogs": 200,
+    "analytics.AppEvents": 8333,
+    "staging.Batches": 1,
+    "staging.RawRecords": 6,
+    "sandbox.Notes": 1
+  },
+  "total": 82786,
+  "years": {
+    "2020": [
+      469,
+      1232252.68
+    ],
+    "2021": [
+      677,
+      1793906.32
+    ],
+    "2022": [
+      540,
+      1297782.75
+    ],
+    "2023": [
+      809,
+      2166340.29
+    ],
+    "2024": [
+      960,
+      2538939.84
+    ],
+    "2025": [
+      1545,
+      4279584.26
+    ]
+  },
+  "nov_dec_share": 0.4252,
+  "rules": 20,
+  "edges": 56,
+  "sha256": "686c1cb5b65f6aba254316130ed8d575a0310c67ac04dc944bd8ccbcd4714e3b"
+}
