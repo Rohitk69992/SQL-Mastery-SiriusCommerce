@@ -73,7 +73,9 @@ LOC={'Baseline':'SiriusCommerce','Practice':'SiriusCommercePractice','Lab':'Siri
 SCOPE={a:(b,c,d) for a,b,c,d in (l.split('|') for l in lines('readiness.txt'))}
 REASONS={12:'Narrow inspection or syntax skill. Three distinct contexts per difficulty avoid cosmetic variations.',16:'Bounded operator or attribute. Four cases per band cover typical inputs, boundaries, interactions and misinterpretation.',20:'Focused behavior with five contexts per band. Broader composition belongs in mixed sets.',24:'Limited independent variants. Six contexts per band leave cross-feature reasoning to mixed sets.',40:'Full allocation across independent use, composition, trade-offs and failure boundaries.'}
 
-def topics():
+from practical_plan import align, slots
+
+def inventory():
     maps=mappings()
     result={}
     modules={}
@@ -127,6 +129,9 @@ def topics():
         result[cid]=row
         modules[mod].append(cid)
     return result,modules
+
+def topics():
+    return align(*inventory(), split4)
 
 def schedule(data,modules):
     by_id={}
@@ -192,19 +197,26 @@ def schedule(data,modules):
         concepts=[named(x) for x in keys.split()]
         ident=add('enterprise',concepts,purpose,identifier=f'F-{j:02}')
         by_id[ident]['after']=len(ids)
+    revisit = add('revisit',groups[0][8:], 'Revisit bounded retrieval after the complete arithmetic sequence')
+    by_id[revisit]['unlock_after'] = len(groups[0])
     for a in by_id.values():
+        if a['kind'] != 'individual':
+            a['allocation'] = split4(slots(a))
+        a['delivery'] = 'executable T-SQL'
         if a['kind']=='individual':continue
         for k in a['members']:
             if a['coverage']:data[k]['cumulative'].append(a['id'])
             if a['kind']=='revision':data[k]['revision'].append(a['id'])
-            if a['kind'] in ('cross','enterprise') or 'module_end' in a:data[k]['other_assessments'].append(a['id'])
-    order=['individual','cumulative','module','cross','revision','enterprise']
+            if a['kind'] in ('cross','enterprise','revisit') or 'module_end' in a:data[k]['other_assessments'].append(a['id'])
+    order=['individual','cumulative','module','revisit','cross','revision','enterprise']
     return sorted(by_id.values(),key=lambda a:(a['after'],order.index(a['kind']),len(a['members']),a['id']))
 
 def build():
     data,modules=topics()
     rows=list(data.values())
     plans=schedule(data,modules)
+    raw,_ = inventory()
+    emit('optional_concepts',[dict(id=k,name=v['name'],previous_position=v['position'],track='optional') for k,v in raw.items() if k not in data])
     emit('concept_inventory',rows)
     sheet('concept_inventory',rows,list(rows[0]))
     sheet('database_coverage_matrix',rows,'id name database support readiness columns relationships edge_ids boundary scenario requirements'.split())

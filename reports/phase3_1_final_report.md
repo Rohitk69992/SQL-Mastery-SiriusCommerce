@@ -1,53 +1,70 @@
-# Phase 3.1 · Foundations and Retrieval
+# Wave 1 practical remediation
 
-[Start practising](../practice/module_01_foundations/practice_index.md) · [Frozen inventory](phase3_1_inventory.json) · [Checkpoint](phase3_1_progress.md)
+[Start here](../START_HERE.md) · [Practice index](../practice/module_01_foundations/practice_index.md) · [Optional reference](../reference/optional_theory/README.md) · [Migration ledger](../curriculum/practical_migration.json)
 
-The clean starting point was 82a712b. The work used four passes. The question bank keeps all original IDs, the manifest order, 29 individual sets, 28 cumulative sets and the module assessment. The earlier Wave 1 reports describe the original release.
+## Scope and reconciliation
 
-## Before and after
+The comparison uses Git revision 1505dd3. The previous inventory is historical. Only Foundations and Retrieval has been published to the local practice tree.
 
-| Measure | Original | Revised |
+| Measure | Previous | Revised |
 |---|---:|---:|
-| Assessments | 58 | 58 |
-| Question slots | 1,856 | 1,856 |
-| Basic / intermediate / advanced / edge | 464 each | 464 each |
-| SQL writing, including combined work | 1,360 | 1,410 |
-| Inspection | 305 | 251 |
-| Database operations | 29 | 33 |
-| Result interpretation | 50 | 19 |
-| Debugging | 64 | 98 |
-| Conceptual reasoning | 48 | 45 |
-| Hands-on SELECT slots | 0 of 16 | 14 of 16 |
-| Related mixed grid tasks | 0 of 40 | 36 of 40 |
-| Most widespread eight-word phrase in task bodies | 200 | 73 |
-| Token and trigram candidate pairs | 3,804 | 635 |
-| Repeated normalized template families | 13 | 14 |
+| Mandatory Wave 1 cards | 1,856 | 1,008 |
+| Optional cards outside the sequence | 0 | 482 |
+| Wave 1 individual / cumulative sets | 29 / 28 | 20 / 18 |
+| Module exams / advanced revisits | 1 / 0 | 1 / 1 |
+| Mandatory Wave 1 sets | 58 | 40 |
+| Mandatory course topics | 863 | 854 |
+| Optional orientation topics | 0 | 9 |
+| Planned sets, all 22 modules | 1,829 | 1,809 |
+| Planned questions including released work | 66,292 | 65,364 |
 
-The revised SQL total includes 732 query-only and 678 combined tasks. Task types are editorial classifications by principal action. Some inspection cards also require reasoning about a faulty handoff. Changes between adjacent categories partly reflect that classification. The SQL-writing count requires an executable submission. For introductory grid tasks learners receive atomic numbers, leaving literal formatting and data-source syntax for their scheduled lessons.
+Of the original cards, 1,410 included SQL work and 446 were verbal. The separate reference collection includes 36 hybrid tasks whose conceptual component was retained. The migration accounts for 482 optional cards, 928 distinct source IDs carried into practice and 446 source IDs retired. The two counts of 446 refer to different populations.
 
-**1,184 bodies changed and 672 were preserved.** Shared rules changed the contracts for another 20 unchanged bodies. In total 1,204 contract hashes were revised and 652 contracts were retained. The catalog uses the stable ID for history and a hash over the set preface, band and task to mark revisions.
+The 928 retained sources produced 936 cards through splits. Of these, 23 problem bodies are unchanged and 913 were edited. Another 72 are new, giving 985 new or changed bodies. All use the revised presentation. 668 practical cards kept the original question ID. Use the ledger for splits, changed IDs and revised assessment membership. An unchanged body does not imply unchanged metadata or presentation.
 
-## Disposition of the frozen inventory
+| Released track | Sets | Cards |
+|---|---:|---:|
+| Individual | 20 | 496 |
+| Mixed | 18 | 432 |
+| Module assessment | 1 | 40 |
+| Advanced revisit | 1 | 40 |
 
-- **B1** · Corrected five mismatched category requests and one unsupported billing interpretation. The final review also corrected a movement identity claim against the actual composite key. Seven business or schema wording corrections in total.
-- **P1** · This inventory ID denotes practical coverage. An additional 50 slots require query construction. The lowest designated writing share is 14 of 16. No dependency edges were changed. No confirmed hidden prerequisite violations remain. Source and numeric inputs are supplied where required by the introductory scope.
-- **R1–R9** · Addressed all nine identified repetition clusters across orientation, source choice, projection, tuple identity, order, capacity, scalar output, comparisons and cycles. Shared rules now cover recurring constraints. Specific decisions include privacy, attribution, conflicting grains, boundary membership and signed adjustments. Similarity metrics are warnings. Repeated formats remain, especially simple retrieval, fixed layouts and tied cutoffs.
-- **D1** · Recalibrated requirements within existing bands. The identified scope includes 225 revised advanced and 242 revised edge prompts. These are counts of changed prompts within the difficulty review, not an estimate of individually misclassified questions. No slots moved bands.
-- **M1, N1 and S1** · Added a machine-readable catalog, public offline checks, prevention rules, two entry routes, setup guidance and private-work exclusions. Keep revision dates, attempts, confidence and bookmarks in a separate private record keyed by question ID.
+Each band has 252 cards. Smaller sets limit repetition on narrow topics. Every card requires executing T-SQL. The 64,356 future slots are reservations. Neither future questions nor a grading service are included.
 
-## Validation evidence
+## Learning and business changes
 
-1. The consolidated audit matched 1,856 IDs, assessment hashes, old execution evidence, dependencies, live catalog and relationship endpoints. The inventory lists review populations, including retained reinforcement.
-2. The implementation preserved the curriculum and database. The generated index supports 10–20 attempts per topic plus unseen revision practice.
-3. Comprehensive verification ran 1,074 direct query attempts. It flagged 18 column-selection prompts missing exact field labels. All 84 regression tests passed. The offline curriculum check matched 863 concepts and 66,292 planned slots.
-4. Targeted correction covered those 18 prompts and 16 related clarifications about identity, data cells, text and routing. All 34 affected queries ran again. Five targeted regression checks passed. No objective failures remain.
+- SELECT and supplied values come first. Source access precedes field selection. Ordering and stable keys precede bounded retrieval and paging. The revisit combines earlier ranking skills with later arithmetic. Unlock metadata conservatively includes prior lessons. It is not a minimal list of techniques for a particular answer.
+- Nine orientation topics moved outside mandatory dependencies. The new schedule counts only practical topics, including pairs and larger power-of-two reviews, module boundaries and spaced returns. The module revisit becomes available after topic 20. The [rules](../curriculum/question_generation_rules.md) govern subsequent releases.
+- Removed verbal follow-ups, isolated numeric-code interpretation, and condensed repeated field-role, profile, ranking and comparison drills. Mixed cards specify the result contract. Prompt length and reasoning difficulty remain distinct, especially in the first lessons.
+- Kept offered discounts separate from redemptions, line discounts separate from per-unit prices and signed credits separate from unsigned amounts. Corrected misleading captions for invoices, loyalty postings, exchange rates, order lines and baskets. Aligned the stock illustration with its six-unit capacity.
+- Resolved a heading parser failure for a possessive label. A proposed second page of distinct campaign dates had no witness because 30 campaigns shared a date. Replaced that requirement with an observed coupon combination. Removed a stale draft and corrected the first-band parser.
 
-There were **1,108 direct reference executions** including retries, excluding auxiliary database checks. Final passing evidence covers 1,074 revised executable slots and 336 unchanged executable slots with prior evidence. Reuse required unchanged content and proof identity, matching dependency and schema inputs and a matching protected database snapshot. The remaining 446 tasks were checked as inspection, operations, debugging, interpretation or conceptual work.
+## Verification and limits
 
-Full-result checks on revised retrievals covered 71,014,829 output rows across exercises, including 83 expanding cutoffs and five intentionally empty results. Scalar grids were fetched directly. Checks covered field shape, declared identities for stable slices, counts, boundary cases and permitted operators. The SQL Server 17 Express baseline stayed read-only at compatibility 170 with 62 tables, 77 foreign keys and 4,936,135 rows. Catalog object timestamps and row counts matched the opening snapshot. No rebuild or data change was performed.
+The full pass initially succeeded on 1,006 of 1,008 private queries. After targeted corrections, **1,008 of 1,008** final card and query hash pairs have passing SQL Server execution records. This includes the corrected illustration. Intermediate versions do not increase coverage.
 
-## Release and limits
+Validation used read-only SiriusCommerce on SQLEXPRESS02 at compatibility level 170. The baseline stayed read-only and the 62 table identities, creation and modification timestamps and row counts matched the snapshot of 4,936,135 rows. All 77 foreign keys matched the relationship reference. No rebuild or baseline writes were performed.
 
-The public checker passed order, ID, allocation, catalog, contract hash, dependency, exposure and local navigation checks. The security scan passed for working files, staged blobs, reachable history and protected path probes. Ignore rules cover private work and runtime files. Only the intended 50 project paths are in the local commit scope on main. No remote push or history rewrite was performed.
+Private checks covered permitted syntax, source fields, projection widths and labels, execution and cardinality. They evaluated table results with count and checksum checks, including ordering keys and page boundaries where applicable. There were 47 supplied-value cases, 85 expanded tie cutoffs and seven empty outputs. Execution demonstrates a working query on this snapshot. It cannot certify every interpretation of the prose, a learner submission or every future dataset. Private queries, logs and results are excluded from Git.
 
-Automated signals cannot establish unique educational value or prove every interpretation of a business requirement. Editorial review covered recurring families and targeted samples alongside per-slot structural checks. Evidence demonstrates an executable approach, not equivalence of every possible answer. The bank includes no public reference queries, learner submissions or grading service.
+| Similarity signal | Before | After |
+|---|---:|---:|
+| Normalized template groups | 14 | 5 |
+| Repeated phrase groups | 587 | 191 |
+| Near-match candidate pairs | 635 | 1,107 |
+
+Nine fewer template groups and 396 fewer phrase groups were detected. Shorter ranked extraction and pagination prompts increased pairwise similarity. Some drills still share a reasoning pattern. The three signals overlap and do not measure unique educational problems. Complete semantic deduplication remains unproven.
+
+The full regression run passed 85 tests. Six focused tests passed after correction. Curriculum checks covered 2,020 prerequisite links and 947 checkpoint obligations. Practice checks covered the catalog, hashes, files, relative links, schema references and difficulty allocation with zero errors and the three advisories above.
+
+The security scan checked ignore parity, protected-file exclusions, working files, staged blobs and 267 reachable pre-checkpoint Git objects. Fourteen ignored-path probes passed. No configured secret pattern matched. Database checks found guest access disabled, no trust or database chaining and an encrypted local connection. Pattern scanning cannot exclude every possible secret. No history was rewritten or remote update requested.
+
+## Sample problems
+
+These links open the released cards with their table definitions and output contracts.
+
+- [Dispatch heartbeat](../practice/module_01_foundations/individual/01_select.md#basic) · Basic Q001. Return one numeric cell containing 1 without reading stored records.
+- [Department directory](../practice/module_01_foundations/individual/04_from.md#basic) · Basic Q001. Return all departments in catalog column order, even units with no staff.
+- [Repricing budget](../practice/module_01_foundations/individual/19_top.md#intermediate) · Intermediate Q011. Allocate 0.25% of price history, rounding the row count upward. Prioritize increasing product ID and decreasing record ID.
+- [Line pricing](../practice/module_01_foundations/individual/35_division.md#advanced) · Advanced Q021. Express each line discount per unit and as a fraction of the unit price.
+- [Refunds](../practice/module_01_foundations/individual/35_division.md#edge) · Edge Q031. Share signed credits across three cost centers, preserving signs and sub-cent precision.

@@ -30,3 +30,12 @@ def test_broken_link(tmp_path):
     p = tmp_path / "fixture.md"
     p.write_text("[Missing](absent.md)", encoding="utf8")
     assert list(links(p))
+
+
+def test_rejects_verbal_deliverables():
+    from check_practice import card_issues
+    card = ("### Q001 — Sales file\n\n**Difficulty** · Basic\n\n**Source** · sales.Orders"
+            "\n\n**Problem** · Write a query. Return one order record.\n\n**Expected output** · Id")
+    assert not list(card_issues(card))
+    assert list(card_issues(card.replace("Return one order record.", "Explain the order.")))
+    assert list(card_issues(card.replace("Write a query.", "Discuss the grid.")))

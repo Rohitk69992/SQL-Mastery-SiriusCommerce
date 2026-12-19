@@ -1,44 +1,46 @@
 # SQL Mastery · curriculum architecture
 
-863 independently identified topics in 22 modules have 2,192 direct prerequisite links. The schedule has **1,829 unique sets and 66,292 planned questions**. No questions have been written. Every total includes deferred work.
+854 independently identified topics in 22 modules have 2,020 direct prerequisite links. The schedule has **1,809 unique sets and 65,364 planned questions**. Only Module 1 is released. Totals include deferred work. Nine orientation topics are tracked separately.
 
 ## Allocation ledger
 
 | Set class | Unique sets | Planned questions |
 |---|---:|---:|
-| Individual | 863 | 27,652 |
-| Cumulative · 2 | 439 | 17,560 |
-| Cumulative · 4 | 220 | 8,800 |
-| Cumulative · 8 | 120 | 4,800 |
-| Cumulative · 16 | 62 | 2,480 |
+| Individual | 854 | 27,452 |
+| Cumulative · 2 | 433 | 17,140 |
+| Cumulative · 4 | 219 | 8,684 |
+| Cumulative · 8 | 117 | 4,656 |
+| Cumulative · 16 | 60 | 2,392 |
 | Cumulative · 32 | 30 | 1,200 |
 | Cumulative · 64 | 13 | 520 |
 | Cumulative · 128 | 7 | 280 |
 | Cumulative · 256 | 3 | 120 |
 | Cumulative · 512 | 2 | 80 |
 | Module | 22 | 880 |
+| Revisit | 1 | 40 |
 | Cross | 21 | 840 |
 | Revision | 21 | 840 |
 | Enterprise | 6 | 240 |
-| **Total** | **1,829** | **66,292** |
+| **Total** | **1,809** | **65,364** |
 
-The 896 unique cumulative sets account for 35,840 slots. The other mixed sets add 2,800. Each band receives 16,573 slots across the whole plan. The arithmetic counts an integrated question once even when it touches multiple topics.
+The 884 unique cumulative sets account for 35,072 slots. The other mixed sets add 2,840. Each band receives 16,341 slots across the whole plan. The arithmetic counts an integrated question once even when it touches multiple topics.
 
 | Per concept | Concepts | Slots |
 |---:|---:|---:|
-| 12 | 67 | 804 |
-| 16 | 93 | 1,488 |
-| 20 | 102 | 2,040 |
-| 24 | 45 | 1,080 |
-| 40 | 556 | 22,240 |
+| 12 | 66 | 792 |
+| 16 | 91 | 1,456 |
+| 20 | 99 | 1,980 |
+| 24 | 42 | 1,008 |
+| 32 | 3 | 96 |
+| 40 | 553 | 22,120 |
 
 ## Checkpoint reconciliation
 
 | Width | Full course blocks | Course remainder | Module remainders | Obligations |
 |---:|---:|---:|---:|---:|
-| 2 | 431 | 1 | 13 | 445 |
-| 4 | 215 | 1 | 20 | 236 |
-| 8 | 107 | 1 | 21 | 129 |
+| 2 | 427 | 0 | 12 | 439 |
+| 4 | 213 | 1 | 19 | 233 |
+| 8 | 106 | 1 | 21 | 128 |
 | 16 | 53 | 1 | 21 | 75 |
 | 32 | 26 | 1 | 17 | 44 |
 | 64 | 13 | 1 | 1 | 15 |
@@ -46,19 +48,19 @@ The 896 unique cumulative sets account for 35,840 slots. The other mixed sets ad
 | 256 | 3 | 1 | 0 | 4 |
 | 512 | 1 | 1 | 0 | 2 |
 
-The 957 obligations share 896 sets. The allocation ledger charges each set once to its smallest width. A 512-wide remainder can therefore be funded under a smaller width. Full blocks follow the uninterrupted sequence at every power of two through 512. At each module exit, also close the final local remainder at each width no larger than that module. The module assessment covers the entire short module at larger widths. A one-topic remainder retains the immediately preceding topic as context. Exact membership matches share a set ID and all coverage tags. The focus field identifies the actual remainder. Full blocks have empty focus. Future generation must meet these tags collectively.
+The 947 obligations share 884 sets. The allocation ledger charges each set once to its smallest width. A 512-wide remainder can therefore be funded under a smaller width. Full blocks follow the uninterrupted sequence at every power of two through 512. At each module exit, also close the final local remainder at each width no larger than that module. The module assessment covers the entire short module at larger widths. A one-topic remainder retains the immediately preceding topic as context. Exact membership matches share a set ID and all coverage tags. The focus field identifies the actual remainder. Full blocks have empty focus. Future generation must meet these tags collectively.
 
 ## Data readiness
 
 | Classification | Concepts | Share |
 |---|---:|---:|
-| Fully supported | 479 | 55.50% |
-| Partially supported | 55 | 6.37% |
-| Requires additional controlled fixtures | 41 | 4.75% |
-| Unavailable on detected edition or build | 28 | 3.24% |
-| Requires an isolated laboratory exercise | 260 | 30.13% |
+| Fully supported | 470 | 55.04% |
+| Partially supported | 55 | 6.44% |
+| Requires additional controlled fixtures | 41 | 4.80% |
+| Unavailable on detected edition or build | 28 | 3.28% |
+| Requires an isolated laboratory exercise | 260 | 30.44% |
 
-Strict coverage is 479/863 or **55.50%**. This measures direct support on the existing baseline and ordinary writable copy, excluding dedicated labs, partial evidence, fixture needs and incompatible features. The mapping touches all 62 tables and all 56 Phase 1 edge references. A topic can be fully supported without its entire prerequisite path being ready. 864 sets have no direct gate. This is not an executable-question count.
+Strict coverage is 470/854 or **55.04%**. This measures direct support on the existing baseline and ordinary writable copy, excluding dedicated labs, partial evidence, fixture needs and incompatible features. The mapping touches all 62 tables and all 56 Phase 1 edge references. A topic can be fully supported without its entire prerequisite path being ready. 850 sets have no direct gate. This is not an executable-question count.
 
 ## Required environments and fixtures
 
@@ -66,7 +68,7 @@ The [coverage matrix](database_coverage_matrix.csv) resolves every ID to objects
 
 | Code | Topics | Target | Evidence or required controls |
 |---|---:|---|---|
-| ready | 466 | SiriusCommerce | Existing records, metadata and typed scalar inputs |
+| ready | 457 | SiriusCommerce | Existing records, metadata and typed scalar inputs |
 | write | 13 | SiriusCommercePractice | Rollback-bounded note mutations or isolated disposable rows, verify state before and after |
 | session | 5 | SiriusCommercePractice | Separate connection with known initial options and cleanup on disconnect |
 | ddl | 94 | SiriusCommerceLab | Disposable sandbox objects with one valid and one rejected operation, then remove objects |
@@ -176,7 +178,7 @@ The target is the measured SQL Server 2025 Express build at compatibility 170. V
 
 ## Reproduction
 
-Run the following offline from the project root after changing the curated topic, mapping or readiness files under scripts. The first command compiles the data. The second runs the structural checks before producing the summary, sequence and final report.
+Run the following offline from the project root after changing the curated topic, mapping or readiness files under scripts. The first command compiles the data. The second runs the structural checks before producing the summary and sequence.
 
     .\.venv\Scripts\python scripts/curriculum.py
     .\.venv\Scripts\python scripts/describe_curriculum.py

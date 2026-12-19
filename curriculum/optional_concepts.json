@@ -1,0 +1,11 @@
+[
+{"id":"TS-ENGINE","name":"Relational database engine","previous_position":1,"track":"optional"},
+{"id":"TS-CONTEXT","name":"Database context","previous_position":2,"track":"optional"},
+{"id":"TS-SCHEMA","name":"Schemas and identifiers","previous_position":3,"track":"optional"},
+{"id":"TS-GRAIN","name":"Rows and table grain","previous_position":4,"track":"optional"},
+{"id":"TS-COLUMN","name":"Columns and domains","previous_position":5,"track":"optional"},
+{"id":"TS-KEY","name":"Row identity","previous_position":6,"track":"optional"},
+{"id":"TS-RELATION","name":"Referential relationships","previous_position":7,"track":"optional"},
+{"id":"TS-NOTATION","name":"T-SQL comments and statement terminators","previous_position":8,"track":"optional"},
+{"id":"TS-NAMES","name":"Multipart object names","previous_position":9,"track":"optional"}
+]

@@ -1,13 +1,10 @@
-# Phase 3.1 checkpoint
+# Practical transformation checkpoint
 
-Recovery commit · 82a712b. Scope frozen after pass 1 in [the inventory](phase3_1_inventory.json). The affected IDs describe review scope, including legitimate reinforcement.
-
-- Current pass · 4
-- Completed passes · 1, 2, 3 and 4
-- Completed batches · All frozen batches, targeted corrections and acceptance checks
-- Modified files · 50 paths including README, ignore files, standards, Wave 1 contracts, catalog, index, checker, tests and reports. Git records the exact file list.
-- Resolved · B1, P1, R1–R9, D1, M1, N1, S1
-- Remaining · None
-- Evidence · 1,856 IDs, 1,074 revised live query checks, 336 reused, 446 other tasks. Regression 84 passed and 5 targeted checks passed. Security and offline checks passed. See [final report](phase3_1_final_report.md).
-- Blockers · None
-- Next action · Stop after the local checkpoint. No further pass or push.
+- Current pass · 4 of 4, final correction. Starting revision 1505dd3.
+- Completed · Inventory and migration, 20 individual sets, 18 mixed sets, module assessment, advanced revisit, navigation and release checks.
+- Modified · README, START_HERE, curriculum exports and compiler, practice cards and catalog, optional reference, verification utilities, regression tests and reports.
+- Migrated · 482 optional cards, including 36 hybrid items. 446 source IDs retired.
+- Validated · 1,008 final card and private query hashes verified on read-only SQLEXPRESS02. The two initial live failures were corrected. The service resumed after a temporary interruption. The final example was also rerun.
+- Remaining limits · Three similarity advisories. Future work is reserved only. See the [final report](phase3_1_final_report.md).
+- Pending · No further content pass or Wave 2 work. Local checkpoint gated by final staged-file, regression and security checks.
+- Next action · On successful local commit, stop. Begin practice at [SELECT](../practice/module_01_foundations/individual/01_select.md#basic). No push authorized.

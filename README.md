@@ -2,15 +2,15 @@
 
 A local SQL Server practice environment built around a fictional international retailer. Trace a checkout through its order lines, payment attempts, shipments and refunds, or explore staffing, inventory and application events. Practise writing T-SQL independently, checking business grain and explaining edge cases.
 
-**[Open the practice index](practice/module_01_foundations/practice_index.md)** · [Start writing queries](practice/module_01_foundations/individual/17_I-TS-SELECT.md) · [Explore the dictionary](docs/dictionary.md)
+**[Start practising](START_HERE.md)** · [All practical challenges](practice/module_01_foundations/practice_index.md) · [Optional theory](reference/optional_theory/README.md) · [Dictionary](docs/dictionary.md)
 
 ## Start on an existing installation
 
-Open SSMS and confirm the connection below. Keep the practice index beside the editor. Pick 10–20 questions per topic, including at least one edge case. Save your own work privately. The bank includes inspection tasks and query requests. It has no automatic grader.
+Every practical challenge requires executable T-SQL. Write your own solution in SSMS. Begin with SELECT and supplied values, then work with the original tables. Basic problems introduce one action. Intermediate problems combine requirements. Advanced problems require independent decisions. Edge cases test the result under ties, missing inputs, duplicates and boundary values. Sample 10–20 exercises per concept and keep the rest for revision.
 
 ### Connect in SSMS 22
 
-| Setting | Reference installation |
+| Setting | Example for a local named instance |
 |---|---|
 | Server type | Database Engine |
 | Server | lpc:.\SQLEXPRESS02 |
@@ -19,7 +19,7 @@ Open SSMS and confirm the connection below. Keep the practice index beside the e
 | Trust server certificate | Only for this local shared-memory endpoint |
 | Database | SiriusCommerce |
 
-Check the active editor's database dropdown before executing. In Object Explorer expand **Databases → SiriusCommerce → Tables**. A database name belongs in the connection selector. A table in the dictionary has a schema and object name. The optional [SSMS launcher](scripts/open_ssms.ps1) checks the project marker and read-only state before opening the connection diagnostic.
+Replace SQLEXPRESS02 with the local project instance you provisioned. Check the active editor's database dropdown before executing. In Object Explorer expand **Databases → SiriusCommerce → Tables**. A database name belongs in the connection selector. A table in the dictionary has a schema and object name. The optional [SSMS launcher](scripts/open_ssms.ps1) checks the project marker and read-only state before opening the connection diagnostic.
 
 | Database | Purpose |
 |---|---|
@@ -37,14 +37,17 @@ The standard snapshot contains **4,936,135 synthetic rows**, 62 tables across 12
 
 ## Curriculum and practice
 
-The [curriculum](curriculum/learning_sequence.md) plans **863 concepts**, 22 modules, 1,829 assessments and 66,292 slots. The [assessment manifest](curriculum/assessment_manifest.json) schedules individual, cumulative, module, revision and cross-module work. The [coverage matrix](curriculum/database_coverage_matrix.csv) distinguishes live support from requirements for later fixtures or isolated environments.
+The [complete practical roadmap](curriculum/learning_sequence.md) contains **854 practical concepts** in 22 modules. [Nine orientation topics](curriculum/optional_concepts.json) remain optional. The [coverage matrix](curriculum/database_coverage_matrix.csv) separates existing capabilities from future setup requirements.
 
-| Content | Assessments | Questions | Status |
+| Content | Sets | Questions | Status |
 |---|---:|---:|---|
-| Foundations and retrieval | 58 | 1,856 | Generated and checked |
-| Remaining curriculum | 1,771 | 64,436 | Planned |
+| Foundations and retrieval | 40 | 1,008 | Generated and SQL-verified |
+| Future work | 1,769 | 64,356 | Reserved, subject to evidence |
+| Practical course | 1,809 | 65,364 | Released plus planned |
 
-Wave 1 contains 29 individual sets, 28 mixed reviews and one module assessment. Use the [full route](practice/module_01_foundations/practice_index.md#complete-learning-sequence) or [accelerated route](practice/module_01_foundations/practice_index.md#accelerated-hands-on-route). The [question catalog](practice/module_01_foundations/questions.jsonl) contains public practice metadata. [Validation scope and limitations](reports/phase3_1_final_report.md) describe what was checked.
+Wave 1 includes 20 individual sets, 18 mixed reviews, a module assessment and an advanced revisit. The 482 optional reference cards are excluded from these figures. [Question metadata](practice/module_01_foundations/questions.jsonl) supports private practice logs. See the [verification report](reports/phase3_1_final_report.md) for limits.
+
+The [manifest](curriculum/assessment_manifest.json) schedules cumulative blocks at powers of two from 2 to 512 practical topics. Overlapping end-of-module remainders with identical memberships share a review. Later modules add spaced recall and cross-module practice. [Allocation details](curriculum/curriculum_summary.md) and [old-to-new mapping](curriculum/practical_migration.json) preserve the history.
 
 ## Reproduce the environment
 

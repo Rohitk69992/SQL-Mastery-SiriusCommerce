@@ -2,6 +2,7 @@
 import csv,json,re
 from collections import Counter, defaultdict
 from itertools import chain
+from practical_plan import slots, FOUNDATIONS, BUDGETS
 from curriculum import ROOT,OUT,LEVELS,LOC,SCOPE,topics,split4,edges,tables,named
 if not __debug__:
     raise RuntimeError('Run without Python optimization')
@@ -44,7 +45,7 @@ def check():
         assert all(v==r[k] for k,v in source[key].items() if k not in ('cumulative','revision','other_assessments'))
         assert all(r[k] for k in ('objective','mistakes','requirements','boundary','scenario','columns','allocation_basis','difficulty','support'))
         count=sum(r['allocation'].values())
-        assert count in (12,16,20,24,40) and r['allocation']==split4(count)
+        assert count in (12,16,20,24,32,40) and count==BUDGETS.get(key,count) and r['allocation']==split4(count)
         assert all(1<=int(e[1:])<=len(edges) for e in r['edge_ids'])
         assert len(r['columns'])==1 or r['relationships']
         for t,fields in r['columns'].items():
@@ -84,7 +85,8 @@ def check():
         assert a['gates']==sorted({source[k]['readiness'] for k in keys if source[k]['status']=='planned-gated'})
         if kind=='individual':
             assert a['id']==source[keys[0]]['individual'] and a['allocation']==source[keys[0]]['allocation']
-        else:assert a['allocation']==split4(40)
+        else:assert a['allocation']==split4(slots(a))
+        assert a['delivery']=='executable T-SQL'
         assert bool(a['coverage'])==(kind=='cumulative')
         for c in a['coverage']:
             focus=c['focus'] or keys
@@ -115,7 +117,11 @@ def check():
         assert '?' not in str(obj)
     individual=sum(sum(x['allocation'].values()) for x in rows)
     total=sum(sum(x['allocation'].values()) for x in plans)
-    assert total==individual+40*(len(plans)-len(rows))
+    assert total==individual+sum(slots(a) for a in plans if a['kind']!='individual')
+    assert by['revisit']==[FOUNDATIONS[8:]]
+    optional=read('optional_concepts')
+    assert len(optional)==9 and len(ids)+len(optional)==863
+    assert not set(ids).intersection(v['id'] for v in optional)
     print('PASS',len(rows),'concepts',sum(map(len,graph.values())),'dependencies',len(plans),'sets',total,'slots',sum(actual.values()),'checkpoint obligations')
     return rows,modules,plans
 if __name__=='__main__':check()

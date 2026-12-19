@@ -10,7 +10,7 @@ from urllib.parse import unquote
 from practice_signals import signals
 
 ROOT = Path(__file__).resolve().parents[1]
-TYPES = {"sql", "combined", "inspection", "operations", "debugging", "conceptual", "interpretation"}
+TYPES = {"sql"}
 BANDS = dict(basic="Basic", intermediate="Intermediate", advanced="Advanced", edge="Edge cases and logical traps")
 LEAK = re.compile(r"(?i)\b(?:answer key|solution|reference query|hint)\s*[:—]|\bselect\s+.{1,150}?\s+from\s+[\[\w]|\x60{3}|<!--")
 
@@ -68,91 +68,129 @@ def inspect_task(task, tables, namespaces):
                 yield f"unknown object or field {tb}.{col}"
 
 
+VERBAL = re.compile(r"(?i)\b(explain|assess whether|describe why|state whether|report whether|identify which|in words|give a reason|define the term|what is|justify|discuss|essay)\b")
+CARD = re.compile(
+    r"### Q(\d{3}) — (.+)\n\n\*\*Difficulty\*\* · (.+)\n\n"
+    r"\*\*Source\*\* · (.+)\n\n\*\*Problem\*\* · Write a query\. (.+)\n\n"
+    r"\*\*Expected output\*\* · (.+)(?:\n\n\*\*Illustrative example\*\* · Synthetic data only\. (.+))?"
+)
+
+
+def card_issues(card):
+    if not CARD.fullmatch(card):
+        yield "missing coding contract"
+    if VERBAL.search(card) or LEAK.search(card):
+        yield "verbal prompt or answer exposure"
+
+
+def definitions():
+    parts = re.split(r"^### ([\w.]+)\n", text(ROOT / "docs/dictionary.md"), flags=re.M)
+    fields = {}
+    for tb, section in zip(parts[1::2], parts[2::2]):
+        fields[tb] = {k: ty + (" NULL" if nullable == "Yes" else "")
+                      for k, ty, nullable in re.findall(r"^\| (\w+) \| ([^|]+) \| (Yes|No) \|", section, re.M)}
+    return fields
+
+
 def check(folder):
     status = data(folder / "generation_status.json")
     graph = data(ROOT / "curriculum/concept_dependencies.json")
     concepts = data(ROOT / "curriculum/concept_inventory.json")
-    positions = {r["id"]: r["position"] for r in concepts}
     selected = {r["position"] for r in concepts if r["module"] == status["module"]}
     plans = [a for a in data(ROOT / "curriculum/assessment_manifest.json") if a["after"] in selected]
     ledger = [json.loads(line) for line in text(folder / "questions.jsonl").splitlines()]
-    index = folder / "practice_index.md"
-    pages = [ROOT / "README.md", index, ROOT / "curriculum/question_generation_rules.md"]
-    expected = [(a["id"], a["allocation"]) for a in plans]
-    errors, warnings = [], []
-    if expected != [(e["id"], e["allocation"]) for e in status["completed"]]:
-        return ["assessment order, ID or allocation mismatch"], []
-    if [e["file"] for e in status["completed"]] != re.findall(r"^\| \d+ \| \[.*?\]\((.*?)\)", text(index), re.M):
-        errors.append("index order")
-    tables = schema()
-    namespaces = {k.split(".")[0] for k in tables}
-    seen, bodies, types = [], [], Counter()
-    env = status["environment"]
+    index = text(folder / "practice_index.md")
+    files = [e["file"] for e in status["completed"]]
+    if len(files) != len(plans) or files != re.findall(r"^\| \d+ \| \[.*?\]\((.*?)\)", index, re.M):
+        return ["index schedule"], []
+    errors, warnings, seen, bodies = [], [], set(), []
+    tables = definitions()
+    namespaces = {t.split(".")[0] for t in tables}
+    published = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*.md")
+                       if p.name != "practice_index.md")
+    if published != sorted(files):
+        errors.append("unexpected or missing practical files")
     for a, entry in zip(plans, status["completed"]):
         path = folder / entry["file"]
-        pages.append(path)
-        content = text(path)
-        preface = content.split("\n## ", 1)[0]
+        raw = text(path)
+        prefix = raw.split("\n## ", 1)[0].strip()
+        common = prefix.split("\n\n")[-1]
         sid = a["id"]
-        if digest(content) != entry["sha256"] or f"**Assessment** · {sid}\n" not in preface:
-            errors.append(sid + " file hash or header mismatch")
-        if LEAK.search(preface) or env not in preface or a["gates"]:
-            errors.append(sid + " header or release gate")
-        allowed = closure(a["members"], graph)
-        if any(positions[k] > a["after"] for k in allowed):
-            errors.append(sid + " forward dependency")
-        expected_ids = [(f"{sid}-{d[0].upper()}{j:02}", d) for d, count in a["allocation"].items()
-                        for j in range(1, count + 1)]
-        sections = re.findall(r"^## (.+)$", content, re.M)
-        tasks = re.findall(r"^### (\S+) · (.+)\n\n\*\*Task\*\* (.+)$", content, re.M)
-        if (sections != list(BANDS.values()) or len(tasks) != len(expected_ids)
-                or content.count("**Task**") != len(tasks) or content.count("\n### ") != len(tasks)):
-            errors.append(sid + " structure or slot count")
-        practical = 0
+        if (sid != entry["id"] or entry["allocation"] != a["allocation"] or a["gates"]
+                or status["environment"] not in prefix or digest(raw) != entry["sha256"]
+                or LEAK.search(prefix)):
+            errors.append(sid + " header, allocation, hash or gate")
+        expected = [level for level, count in a["allocation"].items() for _ in range(count)]
+        slots = re.split(r"(?m)^## (Basic|Intermediate|Advanced|Edge)\n", raw)
+        if slots[1::2] != [b.title() for b in BANDS]:
+            errors.append(sid + " missing bands")
+        allowed = {r["id"] for r in concepts if r["position"] <= a["after"]}
         covered = set()
-        for (qid, band, task), (key, level) in zip(tasks, expected_ids):
-            if len(seen) >= len(ledger):
-                return errors + ["short catalog"], warnings
-            record = ledger[len(seen)]
-            seen.append(qid)
-            bodies.append((qid, task))
-            typ = record["task_type"]
-            types[typ] += 1
-            practical += typ in {"sql", "combined"}
-            ids = set(record["concept_ids"])
-            covered.update(ids)
-            if (qid != key or band != BANDS[level] or typ not in TYPES or len(task) < 30
-                    or not ids or not ids <= set(a["members"])
-                    or set(record["prerequisite_ids"]) != closure(ids, graph) - ids
-                    or record["revision_version"] < 1):
-                errors.append(qid + " invalid slot or dependency")
-            compare = dict(question_id=key, assessment_id=sid, module_id=status["module"],
-                           difficulty=level, environment=env, question_file=path.relative_to(ROOT).as_posix(),
-                           content_hash=digest(preface + "\n" + band + "\n" + task), validation_status="validated")
-            if any(record.get(k) != v for k, v in compare.items()):
-                errors.append(qid + " catalog mismatch")
-            errors.extend(qid + " " + s for s in inspect_task(task, tables, namespaces))
-            if ("category codes" in task.lower() and "CategoryId" not in task
-                    or re.search(r"\bbilling\b.*AddressId|revenue.*AttemptedAt", task, re.I)):
-                warnings.append(qid + " review field meaning")
-        if covered != set(a["members"]):
-            errors.append(sid + " uncovered objectives")
-        if sid in status["writing_assessments"] and practical < .85 * len(expected_ids):
-            errors.append(sid + " practical share below 85%")
-    if len(set(seen)) != len(seen) or not len(seen) == len(ledger) == status["questions"] == status["planned"]:
-        errors.append("catalog or ID count")
-    if len({" ".join(t.lower().split()) for _, t in bodies}) != len(seen):
-        errors.append("duplicate task")
-    if dict(types) != status["task_counts"]:
-        errors.append("task totals")
-    for path in pages:
-        errors.extend(links(path))
-    names = {v.lower() for t, fields in tables.items() for v in (*t.split("."), *fields)}
-    summary = signals(bodies, names)
-    for k, hits in summary.items():
-        if hits:
-            warnings.append(f"{k} — {len(hits)} candidates, first example {hits[0][:2]}")
-    print(len(plans), "sets,", len(seen), "slots,", dict(types), "peak phrase", len(next(iter(summary["phrases"]), [])))
+        number = 0
+        for band, group in zip(slots[1::2], slots[2::2]):
+            cards = re.split(r"(?m)\n(?=### Q)", group.strip())
+            if len(cards) != a["allocation"][band.lower()]:
+                errors.append(sid + " difficulty distribution")
+            for card in cards:
+                card = card.strip()
+                number += 1
+                if len(bodies) >= len(ledger):
+                    return errors + ["short catalog"], warnings
+                r = ledger[len(bodies)]
+                key = r["question_id"]
+                if key in seen:
+                    errors.append(key + " duplicate ID")
+                seen.add(key)
+                errors.extend(key + " " + issue for issue in card_issues(card))
+                found = CARD.fullmatch(card)
+                if not found:
+                    return errors + [key + " invalid format"], warnings
+                n, title, level, source, problem, shape, example = found.groups()
+                bodies.append((key, problem))
+                ids = set(r["concept_ids"])
+                covered.update(ids)
+                if (not ids or not ids <= set(a["members"]) or closure(ids, graph) - allowed
+                        or set(r["prerequisite_ids"]) != allowed - ids
+                        or int(n) != number or level != BANDS[band.lower()] or not shape
+                        or not key.startswith(sid + "-") or len(problem) < 20):
+                    errors.append(key + " scope, output or numbering")
+                values = dict(assessment_id=sid, module_id=status["module"], number=number,
+                              difficulty=band.lower(), task_type="sql", track=a["kind"],
+                              unlock_after=a["after"], environment=status["environment"],
+                              question_file=path.relative_to(ROOT).as_posix(),
+                              content_hash=digest(common + "\n" + card), validation_status="validated")
+                if any(r.get(k) != v for k, v in values.items()):
+                    errors.append(key + " metadata")
+                if a["kind"] == "revisit" and (not r.get("revisit_of") or not set(r["revisit_of"]) <= allowed):
+                    errors.append(key + " revisit")
+                tb, fields = r["source_table"], r["source_columns"]
+                if tb:
+                    if tb not in tables or not fields or not set(fields) <= tables[tb].keys():
+                        errors.append(key + " unknown source")
+                    elif source != chr(96) + tb + chr(96) + " · " + " · ".join(
+                            chr(96) + f"{k} {tables[tb][k]}" + chr(96) for k in fields):
+                        errors.append(key + " schema discrepancy")
+                elif fields or not source.startswith("No table"):
+                    errors.append(key + " missing source")
+                errors.extend(key + " " + err for err in inspect_task(problem, tables, namespaces))
+                if re.search(r"category codes|billing.*AddressId|revenue.*AttemptedAt", problem, re.I):
+                    warnings.append(key + " verify business role")
+        if number != len(expected) or covered != set(a["members"]):
+            errors.append(sid + " incomplete coverage")
+    if not len(ledger) == len(seen) == status["questions"] == status["planned"] == status["task_counts"]["sql"]:
+        errors.append("total")
+    if len({" ".join(t.casefold().split()) for _, t in bodies}) != len(bodies):
+        errors.append("duplicate problem statement")
+    for directory in ("practice", "curriculum", "reports", "reference", "docs"):
+        for page in (ROOT / directory).rglob("*.md"):
+            errors.extend(links(page))
+    for page in ROOT.glob("*.md"):
+        errors.extend(links(page))
+    names = {k.lower() for t, fs in tables.items() for k in [*t.split("."), *fs]}
+    for signal, matches in signals(bodies, names).items():
+        if matches:
+            warnings.append(f"{signal} — {len(matches)} candidates, e.g. {matches[0][:2]}")
+    print(len(plans), "assessments,", len(bodies), "practical tasks")
     return errors, warnings
 
 
