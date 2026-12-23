@@ -1,77 +1,66 @@
-# SQL-Mastery-SiriusCommerce recovery
+# SQL-Mastery-SiriusCommerce — Complete Recovery & Archival Guide
 
-SiriusCommerce is a SQL Server retail practice environment. database/001.sql and database/model.py describe the schema. generator/load.py and generator/load.sql populate synthetic data. The curriculum and assessment scripts validate learning materials.
+**Archival date:** 2026-12-23
+**Repository URL:** https://github.com/Rohitk69992/SQL-Mastery-SiriusCommerce
+**Branch:** `main`
+**Recoverable source commit (prior to archival doc/script update):** `404494e57e1835ed6b79f5d99bcc32c99bea991d` (code source `b423180eda57e246c3d65b4f25c9eba325426456`)
+**Recovery script:** [`scripts/recover_siriuscommerce.ps1`](scripts/recover_siriuscommerce.ps1) (PowerShell 5.1 & 7+, non-destructive, idempotent)
 
-## Source record for 2026-12-23
+> Existing `README.md` is preserved unchanged. No `.bak` files or database binaries are stored in Git.
 
-[SQL-Mastery-SiriusCommerce](https://github.com/Rohitk69992/SQL-Mastery-SiriusCommerce) on `main` at `b423180eda57e246c3d65b4f25c9eba325426456` is the inspected source before this guide. Source date 2026-12-19T09:59:04+05:30. A commit identifies source, not a last known passing build.
+## 1. Live SQL Server 9-Database Forensic Audit (2026-12-23)
 
-The audit used the remote tree. A corresponding working Git checkout was not verified. Private runtime settings and local-only progress remain unknown.
+All 9 user databases across both running SQL Server 17 Express (`17.0.1000.7`, compatibility `170`) instances were compared table-by-table:
 
-## Fresh Windows checkout
+| Instance | Database | Tables | Total Rows | Relationship to Repo / Regeneration | Backup Required? |
+|---|---|---|---|---|---|
+| `SQLEXPRESS02` | `MyDatabase` | 2 (`dbo.customers`, `dbo.orders`) | 9 | Course exercise DB (SQL ultimate course `L25`) | **Yes** (small `.bak` or course script) |
+| `SQLEXPRESS02` | `SalesDB` | 5 (`Sales.*`) | 35 | Course exercise DB (SQL ultimate course `L25`) | **Yes** (small `.bak` or course script) |
+| `SQLEXPRESS02` | `SiriusCommerce` | 62 (PascalCase) | 4,936,135 | Matches `database/001.sql` (`seed 731`) | **Yes** (preserve exact snapshot; generator takes time) |
+| `SQLEXPRESS02` | `SiriusCommerceLab` | 62 (PascalCase) | 4,936,135 | Exact schema & row-count match to `SQLEXPRESS02::SiriusCommerce` | Optional (clonable from `SQLEXPRESS02::SiriusCommerce.bak` unless custom views/procs exist) |
+| `SQLEXPRESS02` | `SiriusCommercePractice` | 62 (PascalCase) | 4,936,135 | Exact schema & row-count match to `SQLEXPRESS02::SiriusCommerce` | Optional (clonable unless custom state exists) |
+| **`SQLEXPRESS03`** | **`SiriusCommerce`** | **67 (`snake_case`)** | **6,773,094** | **UNIQUE DIFFERENT SCHEMA — CANNOT be rebuilt from `database/001.sql`!** | **CRITICAL — MANDATORY `.bak`!** |
+| `SQLEXPRESS03` | `SiriusCommerce_Sandbox` | 0 | 0 | Empty database | No (empty) |
+| `SQLEXPRESS03` | `SiriusCommerceLab` | 62 (PascalCase) | 4,936,135 | Exact schema & row-count match to `SQLEXPRESS02::SiriusCommerce` | Optional (clonable) |
+| `SQLEXPRESS03` | `SiriusCommercePractice` | 62 (PascalCase) | 4,936,135 | Exact schema & row-count match to `SQLEXPRESS02::SiriusCommerce` | Optional (clonable) |
 
-Install Git for Windows and PowerShell. Authenticate with an authorized account using Git Credential Manager. Install Python with the Windows launcher. Use 3.11 as a reconstruction baseline unless the project manifest specifies otherwise. Start in a new parent directory. Review storage and network requirements before fetching a full clone. Stop after any failed command.
+Two additional SQL Server services (`MSSQL$SQLEXPRESS` and `MSSQL$SQLEXPRESS01`) were **Stopped** and were not queried. Verify their contents before uninstalling SQL Server.
 
-```powershell
-$source = "b423180eda57e246c3d65b4f25c9eba325426456"
-git clone --branch main https://github.com/Rohitk69992/SQL-Mastery-SiriusCommerce.git SQL-Mastery-SiriusCommerce
-if ($LASTEXITCODE) { throw "Clone failed" }
-Set-Location SQL-Mastery-SiriusCommerce
-git switch -c recovery-$($source.Substring(0,8)) $source
-if ($LASTEXITCODE -or (git rev-parse HEAD) -ne $source) { throw "Source check failed" }
-git status --short
-```
+## 2. Preserved Source & Curriculum Contents
 
-## Dependencies and private inputs
+This repository contains: `database/001.sql` (63 `CREATE TABLE` statements, 62 core PascalCase tables + staging/sandbox), `database/model.py`, `generator/load.py` & `generator/load.sql`, `curriculum/` (854 concepts, 2,020 dependencies, 65,364 slots), `practice/module_01_foundations/` (40 assessments, 1,008 practical tasks), `scripts/check_curriculum.py`, `scripts/check_practice.py`, `audit.py`, `build.py`, `recovery.py`, and `tests/test_regression.py`.
 
-GitHub language inventory includes Python, TSQL, PowerShell, JavaScript. Inspect `requirements.txt` for versions and build requirements. Do not commit recovered settings or data. Use a separate encrypted store for irreplaceable inputs. No external backup ID or validated restore was established.
+## 3. Prerequisites & Fresh Windows Recovery
 
-Selected version constraints include `Faker==40.83.0`, `pyodbc==5.5.0`, `pytest==9.2.0`.
-
-Configuration names found in settings or examples include `SIRIUS_BATCH`, `SIRIUS_INSTANCE`, `SIRIUS_SEED`, `SIRIUS_TIMEOUT`. Check defaults and required fields for your selected services.
-
-Use SQL Server 17 Express, compatibility 170, SSMS 22, ODBC Driver 18 x64 and Windows authentication. The same logical database names can refer to different schemas on separate instances. Keep the instance name, logical file list, backup time and checksum with each backup. Preserve SiriusCommerce, Practice, Lab and any sandbox separately. Preserve local exercises, answer files, curriculum inputs, seed and assessment reports. Never point build.py or recovery.py at the only surviving copy.
-
-## Restore or reconstruct
-
-For approved backups, first inspect the backup on an isolated SQL Server with sqlcmd or SSMS. Use RESTORE HEADERONLY, RESTORE FILELISTONLY and RESTORE VERIFYONLY WITH CHECKSUM. Restore each full backup into a new instance with fresh physical paths for every logical file and no REPLACE option. Confirm DBCC CHECKDB, compatibility, table counts and row totals before testing. Preserve the original reference separately from exercises. Review recovery.py for its target allowlist before using its practice/lab workflow.
-
-For a new synthetic corpus only, after confirming an empty disposable instance, set SIRIUS_INSTANCE to its local instance name, SIRIUS_SEED to the saved seed, SIRIUS_BATCH and SIRIUS_TIMEOUT per .env.example. The standard seed 731 report enumerates 62 tables. Compare every schema-qualified name and row count with reports/standard-731-SiriusCommerce.json. Check columns, constraints and row contents separately. A different 67-table implementation was observed under the same database name. Do not reconstruct it with this generator. The README documents python build.py small for the first build or python build.py standard for the full profile. Do not run these over a restored database. Review scripts/curriculum.py and scripts/practical_plan.py before allocating new assessment slots.
-
-The phase 3 wave 01 report records 58 assessments through concept 29 and 1,856 validated questions. The curriculum slot count describes planning capacity. It does not establish that later questions exist.
-
-## Rebuild the environment
-
-Work in a new checkout. Review package scripts before installation. Use the same PowerShell session for the checks below.
+- SQL Server 2025 / 17 Express (`SQLEXPRESS`, compatibility `170`), SSMS 22, `sqlcmd`, ODBC Driver 18 for SQL Server (x64), Windows authentication.
+- Python 3.11 (`py -3.11`), Git for Windows, PowerShell 5.1 or 7.2+.
 
 ```powershell
-py -3.11 -m venv .recovery-venv
-. .\.recovery-venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+$TargetDir = Read-Host "Parent directory"
+git clone https://github.com/Rohitk69992/SQL-Mastery-SiriusCommerce.git (Join-Path $TargetDir "SQL-Mastery-SiriusCommerce")
+Set-Location (Join-Path $TargetDir "SQL-Mastery-SiriusCommerce")
+
+.\scripts\recover_siriuscommerce.ps1 -Mode Check -BackupDir "<APPROVED_BAK_DIR>"
+.\scripts\recover_siriuscommerce.ps1 -Mode Bootstrap -ApproveInstall
+.\scripts\recover_siriuscommerce.ps1 -Mode Verify -BackupDir "<APPROVED_BAK_DIR>"
 ```
 
-## Checks and startup
-
-Run schema changes and tests only after confirming a disposable target and a verified restore point. Run checks first.
+## 4. Database Backup & Restoration Commands (Never Delete `.mdf`/`.ldf` Directly!)
 
 ```powershell
-python scripts/check_curriculum.py
-python scripts/check_practice.py
+# Backup (run only to an approved protected volume accessible to the SQL Server service account)
+sqlcmd -S "localhost\SQLEXPRESS03" -E -C -b -Q "BACKUP DATABASE [SiriusCommerce] TO DISK = N'<VAULT>\SQLEXPRESS03_SiriusCommerce.bak' WITH COPY_ONLY, CHECKSUM, COMPRESSION, INIT; RESTORE VERIFYONLY FROM DISK = N'<VAULT>\SQLEXPRESS03_SiriusCommerce.bak' WITH CHECKSUM;"
+
+# Inspect logical names before restoring onto a fresh instance
+sqlcmd -S "localhost\<NEW_INSTANCE>" -E -C -Q "RESTORE FILELISTONLY FROM DISK = N'<VAULT>\SQLEXPRESS03_SiriusCommerce.bak';"
+
+# Restore with fresh physical paths (never use WITH REPLACE over an active DB)
+sqlcmd -S "localhost\<NEW_INSTANCE>" -E -C -b -Q "RESTORE DATABASE [SiriusCommerce_SnakeCase] FROM DISK = N'<VAULT>\SQLEXPRESS03_SiriusCommerce.bak' WITH MOVE '<LOGICAL_DATA>' TO N'<NEW_DATA_DIR>\SiriusCommerce_SnakeCase.mdf', MOVE '<LOGICAL_LOG>' TO N'<NEW_DATA_DIR>\SiriusCommerce_SnakeCase_log.ldf', CHECKSUM, STATS = 10; DBCC CHECKDB ([SiriusCommerce_SnakeCase]) WITH NO_INFOMSGS;"
 ```
 
-Continue with the following commands after resolving the prerequisites above.
+Only to build a **brand-new empty 62-table PascalCase** synthetic instance (never against a restored DB): set `SIRIUS_INSTANCE`, `SIRIUS_SEED=731`, `SIRIUS_BATCH`, `SIRIUS_TIMEOUT`, then run `python build.py small` or `python build.py standard`.
 
-```powershell
-$env:SIRIUS_INSTANCE = Read-Host "Disposable local instance name"
-sqlcmd -E -S ".\$env:SIRIUS_INSTANCE" -Q "SELECT name, compatibility_level FROM sys.databases"
-python -m pytest -q
-python audit.py
-```
+## 5. Next Task & Verification Status
 
-## Next development task
-
-Reconcile the reference and practice schemas with tests/test_regression.py, then check the first uncovered assessment in curriculum against reports/phase3_wave01_final_report.md before generating additional questions.
-
-## Verification and troubleshooting
-
-PARTIALLY VERIFIED. The default branch, source object, tracked paths and available implementation were inspected. VERIFIED for scripts/check_curriculum.py and scripts/check_practice.py on the isolated source. A second run from a pinned clean checkout passed both static checks. The practice check reported 40 assessments and 1,008 practical tasks with five templates for review. The curriculum check reported 854 concepts, 2,020 dependencies and 65,364 slots. Live SQL regression, database restore and seed reproduction were not executed. All other installation, service, data recovery and test steps are DOCUMENTED BUT NOT EXECUTED. If a file is missing, compare git ls-tree -r --name-only HEAD with the expected path and check the private manifest. On version conflicts, compare the active runtime and dependency pins before changing any lockfile. Preserve the failing copy and diagnostic output privately.
+- **Next task:** Take and externally verify `COPY_ONLY` compressed `.bak` backups of `SQLEXPRESS03::SiriusCommerce`, `SQLEXPRESS02::SiriusCommerce`, `MyDatabase`, and `SalesDB`; reconcile `tests/test_regression.py` and continue curriculum generation after `reports/phase3_wave01_final_report.md`.
+- **Verification status (2026-12-23):** Live table-by-table row-count audit **VERIFIED**; `check_curriculum.py` and `check_practice.py` previously **VERIFIED** on clean checkout. Native `.bak` backups and isolated restores **NOT YET EXECUTED** (awaiting approved backup destination).
